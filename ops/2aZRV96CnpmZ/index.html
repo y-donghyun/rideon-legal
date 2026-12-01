@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-D+iEuNzKpDBYQZUdPtFXM2HBd7B2SnRDWQ+gNwcjnPA=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js https://cdn.jsdelivr.net/npm/uplot@1.6.32/dist/uPlot.iife.min.js; style-src 'unsafe-inline'; connect-src https://oefeqwkvbnhlkwjpvpwv.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-244N0Pgrr3Lr/8YkC9+Gk97VHMHPcpVUSgkimXLHWOM=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js https://cdn.jsdelivr.net/npm/uplot@1.6.32/dist/uPlot.iife.min.js; style-src 'unsafe-inline'; connect-src https://oefeqwkvbnhlkwjpvpwv.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
 <title>Rideon 운영판</title>
 <style>
 :root{--bg:#f5f6f3;--fg:#15171a;--mut:#5d646c;--card:#ffffff;--line:#e2e5e0;--acc:#4f7a00;--accbg:#eef7d9;--warn:#a14a00;--warnbg:#fff1dc;--bad:#c42b2b;--badbg:#fde8e8;--bar:#8fbf1f;--bar2:#d9dfd2;--bar3:#c9d3bd;--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100}
@@ -141,6 +141,19 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
 .fn .r .v{text-align:right;font-variant-numeric:tabular-nums}
 .fn .r .v b{font-size:15px}
 @media (max-width:560px){.fn .r{grid-template-columns:1fr 70px}.fn .r .bar{grid-column:1/-1;grid-row:2}.tile b{font-size:28px}.cc .big{font-size:24px}}
+/* 카메라 정확도 — 개수 먼저, 비율·분자/분모는 옆에 (2026-12-01) */
+table.cm tr.cm-top td{font-weight:600;border-top:1px solid var(--line)}
+table.cm td.cm-sub{padding-left:14px;color:var(--fg)}
+table.cm td b{font-size:15px}
+/* 신고 목록 (0413) — 한 줄씩, 누르면 펼침 */
+.rp{border:1px solid var(--line);border-radius:12px;margin:6px 0}
+.rp.open{border-color:var(--warn)}
+.rp summary{cursor:pointer;padding:8px 12px;display:flex;gap:4px 8px;flex-wrap:wrap;align-items:center;font-size:13px}
+.rp summary .mut{font-size:12px}
+.rp dl{margin:0;padding:4px 12px 10px;display:grid;grid-template-columns:96px 1fr;gap:4px 10px;font-size:13px}
+.rp dt{color:var(--mut)}
+.rp dd{margin:0;overflow-wrap:anywhere}
+.rp .quote{white-space:pre-wrap;border-left:3px solid var(--line);padding-left:8px}
 [hidden]{display:none!important}
 </style>
 </head><body>
@@ -818,37 +831,65 @@ function cameraTrend(weeks) {
       <text x="${W}" y="${H - 4}" font-size="10" fill="var(--mut)" text-anchor="end">${esc(pts[pts.length - 1].week)}</text>
     </svg></div>`
 }
+/** 비율은 늘 분자/분모와 함께 — 「53%」만 덩그러니 두지 않는다(2026-12-01 사용자 「총 갯수부터 해서 퍼센테이지로」) */
+const camRatio = (a, b, digits = 1) => (isNum(a) && isNum(b) && Number(b) > 0 ? `${num((100 * Number(a)) / Number(b), digits)}%` : '—')
+const ofTxt = (a, b) => (isNum(a) && isNum(b) ? `${num(a)} / ${num(b)}` : '—')
+/** 수 하나에서 비율·분자/분모를 같이 — score.py rates()와 같은 분모 */
+function camCounts(r) {
+  r = r ?? {}
+  const n = (k) => (isNum(r[k]) ? Number(r[k]) : null)
+  const pass = n('pass'), miss = n('miss'), ann = n('ann'), ok = n('ok'), bad = n('bad'), late = n('late')
+  const edge = n('edge'), ended = n('ended')
+  return {
+    pass, miss, covered: pass != null && miss != null ? pass - miss : null,
+    ann, ok, bad, late, judged: ok != null && bad != null ? ok + bad : null,
+    // worst 표는 edge·ended 를 따로 싣지 않는다 — 울림 − 맞음 − 틀림이 그 합이다
+    set: edge != null && ended != null ? edge + ended : ann != null && ok != null && bad != null ? ann - ok - bad : null,
+  }
+}
+/** 표 칸 — 「312번 6.6%」 · 손을 올리면 분자/분모 */
+const cntPct = (a, b) => `${num(a)}<span class="mut small"> · ${camRatio(a, b)}</span>`
 function renderCamera() {
   const head = '<h2 id="camera">단속 카메라 정확도 주간 <small>실서비스 주행을 앱 판정기로 다시 돌려 봄 · 안심주행(길안내 없음) · 맥에서 매일</small></h2>'
   if (!S.camera) return `<section>${head}<p class="lead">아직 한 번도 안 올라왔어요 — 배치를 켜면 월요일마다 지난주 숫자가 들어와요.</p></section>`
   const s = sec('camera'), p = s.data ?? {}
   const tw = p.this_week ?? {}, c = p.corrections ?? {}
+  const k = camCounts(tw)
   const stale = mins(s.at) > CAMERA_STALE_H * 60
   const prev = (p.weeks ?? []).slice(-2)[0]
-  const d = (k) => (prev && prev.week !== p.week && isNum(prev[k]) && isNum(tw[k]) ? Number(tw[k]) - Number(prev[k]) : null)
-  const delta = (k) => { const v = d(k); return v == null ? '' : `<span class="d ${v > 0.05 ? 'bad' : v < -0.05 ? 'good' : 'eq'}" style="font-size:12px">${v > 0 ? '▲' : v < 0 ? '▼' : ''}${num(Math.abs(v), 1)}%p</span>` }
-  const cls = CAMERA_CLS.filter(([k]) => p.cls?.[k]).map(([k, n]) => { const r = p.cls[k]; return `<tr><td>${n}</td><td class="n">${num(r.ann)}</td><td class="n">${pctTxt(r.bad_pct)}</td><td class="n">${num(r.edge)}</td><td class="n">${num(r.ended)}</td><td class="n">${pctTxt(r.miss_pct)}</td><td class="n">${pctTxt(r.late_pct)}</td></tr>` }).join('')
-  const worst = (p.cards?.worst ?? []).map((w) => `<tr><td><code>${esc(w.id)}</code></td><td class="n">${num(w.ann)}</td><td class="n">${num(w.ok)}</td><td class="n">${num(w.bad)}</td><td class="n">${num(w.pass)}</td><td class="n">${num(w.miss)}</td></tr>`).join('')
+  const d = (key) => (prev && prev.week !== p.week && isNum(prev[key]) && isNum(tw[key]) ? Number(tw[key]) - Number(prev[key]) : null)
+  const delta = (key) => { const v = d(key); return v == null ? '' : `<span class="d ${v > 0.05 ? 'bad' : v < -0.05 ? 'good' : 'eq'}" style="font-size:12px" title="지난주보다">${v > 0 ? '▲' : v < 0 ? '▼' : ''}${num(Math.abs(v), 1)}%p</span>` }
+  // 이번 주 — 위: 카메라를 지날 때(분모 = 지나간 수) · 아래: 알림이 울릴 때(분모 = 울린 알림 중 판정한 것)
+  const line = (label, count, pctOf, of, dk, sub = false) => `<tr${sub ? '' : ' class="cm-top"'}><td${sub ? ' class="cm-sub"' : ''}>${label}</td><td class="n"><b>${num(count)}</b>번</td><td class="n">${pctOf}</td><td class="n mut small">${of}</td><td class="n">${dk ? delta(dk) : ''}</td></tr>`
+  const flow = `<div class="tw"><table class="cm">
+    <tr><th></th><th class="n">개수</th><th class="n">비율</th><th class="n">분자 / 분모</th><th class="n">지난주보다</th></tr>
+    ${line('라이더가 실제로 지나간 카메라', k.pass, '', '', '')}
+    ${line('└ 그중 알림이 울린 것', k.covered, camRatio(k.covered, k.pass), ofTxt(k.covered, k.pass), '', true)}
+    ${line('└ 그중 놓친 것(안 울림)', k.miss, `<b>${camRatio(k.miss, k.pass)}</b>`, ofTxt(k.miss, k.pass), 'miss_pct', true)}
+    ${line('울린 알림', k.ann, '', '', '')}
+    ${line('└ 맞게 울린 것', k.ok, camRatio(k.ok, k.judged), ofTxt(k.ok, k.judged), '', true)}
+    ${line('└ 틀린 것(그 카메라를 안 지남)', k.bad, `<b>${camRatio(k.bad, k.judged)}</b>`, ofTxt(k.bad, k.judged), 'bad_pct', true)}
+    ${line('└ 맞게 울렸지만 늦은 것', k.late, camRatio(k.late, k.ok), `${ofTxt(k.late, k.ok)} <span class="mut">(맞게 울린 것 중)</span>`, 'late_pct', true)}
+    ${line('└ 판정에서 뺀 것(30~45m 옆 · 주행 끝남)', k.set, '', '', '', true)}
+  </table></div>`
+  const cls = CAMERA_CLS.filter(([key]) => p.cls?.[key]).map(([key, n]) => { const r = camCounts(p.cls[key]); return `<tr><td>${n}</td><td class="n">${num(r.pass)}</td><td class="n" title="${ofTxt(r.miss, r.pass)}">${cntPct(r.miss, r.pass)}</td><td class="n">${num(r.ann)}</td><td class="n" title="${ofTxt(r.bad, r.judged)}">${cntPct(r.bad, r.judged)}</td><td class="n" title="${ofTxt(r.late, r.ok)}">${cntPct(r.late, r.ok)}</td><td class="n">${num(r.set)}</td></tr>` }).join('')
+  const worst = (p.cards?.worst ?? []).map((w) => { const r = camCounts(w); return `<tr><td><code>${esc(w.id)}</code></td><td class="n">${num(r.pass)}</td><td class="n" title="${ofTxt(r.miss, r.pass)}">${cntPct(r.miss, r.pass)}</td><td class="n">${num(r.ann)}</td><td class="n" title="${ofTxt(r.bad, r.judged)}">${cntPct(r.bad, r.judged)}</td></tr>` }).join('')
   const rules = (p.rules_compare ?? []).map((r) => { const [n, u] = KNOB_NAME[r.knob] ?? [r.knob, '']; const f = (v) => (isNum(v) ? `<span class="d ${v > 0 ? 'bad' : v < 0 ? 'good' : 'eq'}">${v > 0 ? '+' : ''}${num(v, 2)}</span>` : '—'); return `<tr><td>${esc(n)}</td><td class="n">${num(r.app)}${u} → ${num(r.value)}${u}</td><td class="n">${f(r.d_bad_pp)}</td><td class="n">${f(r.d_miss_pp)}</td><td class="n">${f(r.d_late_pp)}</td></tr>` }).join('')
   const corrLine = c.adopted
     ? `${pill('ok', '새 보정판')} v${num(c.version)} 채택 — ${esc(c.kinds ?? '')} · 틀림 ${pctTxt(c.before?.bad_pct)} → ${pctTxt(c.after?.bad_pct)} · 놓침 ${pctTxt(c.before?.miss_pct)} → ${pctTxt(c.after?.miss_pct)}`
     : `${pill('info', '보정판 그대로')} v${num(c.version ?? 0)} — 후보 다시 붙이기 ${num(c.candidates?.snap)} · 방향 빼기 ${num(c.candidates?.prune)} · 길안내 중에만 ${num(c.candidates?.demote)} · 복귀 ${num(c.candidates?.restore)}${(c.tried ?? []).length ? ` · 시험 ${c.tried.length}번 모두 기각(좋아지지 않으면 이전 판 유지)` : ''}`
   return `<section>${head}
-  <p class="lead">「틀림」은 알렸는데 그 카메라를 안 지난 것, 「놓침」은 지났는데 안 알린 것이에요. 30~45m 옆을 지난 것(넓은 길·반대 차로)과 카메라 앞에서 주행이 끝난 것은 틀림에서 빼고 따로 세요. 개인 경로·사용자는 싣지 않고 숫자만 올라와요. 고칠 일이 있으면 배치가 재생으로 확인한 뒤 스스로 고쳐요 — 여기서는 숫자가 나빠지지 않는지만 보면 돼요.</p>
+  <p class="lead"><b>「지나간 카메라」는 라이더가 그 카메라 앞을 실제로 지나간 횟수예요</b>(시속 15km 이상 · 같은 카메라를 두 라이더가 지나면 2번). 지나기 전 10분 안에 그 카메라 알림이 울렸으면 「울림」, 아니면 「놓침」이에요. 「틀림」은 알림이 울렸는데 그 카메라를 안 지난 것이에요 — 30~45m 옆을 지난 것(넓은 길·반대 차로)과 카메라 앞에서 주행이 끝난 것은 맞다 틀리다 하지 않고 따로 세요. 「늦음」은 맞게 울렸지만 카메라까지 8초가 안 남았거나 알림 거리의 절반 안쪽에서 울린 것이에요. 개인 경로·사용자는 싣지 않고 숫자만 올라와요. 고칠 일이 있으면 배치가 재생으로 확인한 뒤 스스로 고쳐요 — 여기서는 숫자가 나빠지지 않는지만 보면 돼요.</p>
   <p style="margin:0 0 12px">${pill(stale ? 'warn' : 'ok', stale ? '주의' : '정상')} ${esc(p.week ?? '')} · 마지막으로 올라온 때 <b>${s.at ? `${when(s.at)} · ${ago(s.at)}` : '—'}</b> · 주행 ${num(p.window?.routes)}건 · ${num(p.window?.km)}km(최근 ${num((p.window?.weeks ?? []).length)}주)</p>
-  <div class="kpis">
-    ${kpi(unit(num(tw.bad_pct, 1), '%'), '이번 주 틀림', delta('bad_pct'))}
-    ${kpi(unit(num(tw.miss_pct, 1), '%'), '이번 주 놓침', delta('miss_pct'))}
-    ${kpi(unit(num(tw.late_pct, 0), '%'), '늦게 알림', delta('late_pct'))}
-    ${kpi(unit(num(tw.ann), '번'), '울림')}
-    ${kpi(unit(num(tw.pass), '번'), '카메라 지남')}
-  </div>
+  <h3>이번 주(${esc(p.week ?? '')})</h3>
+  ${flow}
   ${cameraTrend(p.weeks)}
   <p class="small" style="margin:12px 0">${corrLine}</p>
   <div class="charts">
-    <div style="min-width:0"><h3>도로 유형별 <small>최근 ${num((p.window?.weeks ?? []).length)}주</small></h3><div class="tw"><table><tr><th>유형</th><th class="n">울림</th><th class="n">틀림</th><th class="n">30~45m</th><th class="n">주행 끝남</th><th class="n">놓침</th><th class="n">늦음</th></tr>${cls}</table></div></div>
-    <div style="min-width:0"><h3>자주 틀리는 카메라 <small>라이더 3명 이상 지난 곳만</small></h3>${worst ? `<div class="tw"><table><tr><th>카메라</th><th class="n">울림</th><th class="n">맞음</th><th class="n">틀림</th><th class="n">지남</th><th class="n">놓침</th></tr>${worst}</table></div>` : '<p class="mut small">없어요.</p>'}</div>
+    <div style="min-width:0"><h3>도로 유형별 <small>최근 ${num((p.window?.weeks ?? []).length)}주 · 개수 · 비율</small></h3><div class="tw"><table><tr><th>유형</th><th class="n">지나간 카메라</th><th class="n">놓침<br><small>지나간 것 중</small></th><th class="n">울린 알림</th><th class="n">틀림<br><small>판정한 알림 중</small></th><th class="n">늦음<br><small>맞게 울린 것 중</small></th><th class="n">판정 뺌<br><small>30~45m·끝남</small></th></tr>${cls}</table></div></div>
+    <div style="min-width:0"><h3>자주 틀리는 카메라 <small>최근 ${num(p.cards?.weeks)}주 · 라이더 3명 이상 지난 곳만</small></h3>${worst ? `<div class="tw"><table><tr><th>카메라</th><th class="n">지나간 횟수</th><th class="n">놓침<br><small>지나간 것 중</small></th><th class="n">울린 알림</th><th class="n">틀림<br><small>판정한 알림 중</small></th></tr>${worst}</table></div>` : '<p class="mut small">없어요.</p>'}</div>
   </div>
+  <p class="mut small" style="margin-top:6px">비율 칸에 손을 올리면 분자 / 분모가 나와요. 「판정한 알림」은 울린 알림에서 30~45m 옆·주행 끝남을 뺀 것이에요.</p>
   ${rules ? `<details style="margin-top:12px"><summary class="small" style="cursor:pointer">규칙 숫자를 바꾸면(같은 주행으로 잼 · 적용하지 않음 · %p)</summary><div class="tw"><table><tr><th>규칙</th><th class="n">지금 → 바꿔 봄</th><th class="n">틀림</th><th class="n">놓침</th><th class="n">늦음</th></tr>${rules}</table></div></details>` : ''}
   <p class="mut small" style="margin-top:8px">판정기 ${esc(p.judge?.sha ?? '—')} · 묶음 ${esc(p.bundle?.input_hash ?? '—')} · 보정판 v${num(p.bundle?.corrections_version ?? 0)}</p>
 </section>`
@@ -924,7 +965,7 @@ function renderRoads() {
   const p = S.camera ? sec('camera').data ?? {} : null
   const tw = p?.this_week ?? {}
   const acc = p
-    ? `<p class="small" style="margin:10px 0 0">정확도(안심주행 · 주간 배치 · ${esc(p.week ?? '')}): 틀림 <b>${pctTxt(tw.bad_pct)}</b> · 놓침 <b>${pctTxt(tw.miss_pct)}</b> · 늦음 ${pctTxt(tw.late_pct)} — <a href="#camera" style="color:var(--fg)">자세히 ↓</a></p>`
+    ? (() => { const k = camCounts(tw); return `<p class="small" style="margin:10px 0 0">정확도(안심주행 · 주간 배치 · ${esc(p.week ?? '')}): 라이더가 지나간 카메라 ${num(k.pass)}번 중 놓침 <b>${num(k.miss)}번(${camRatio(k.miss, k.pass)})</b> · 판정한 알림 ${num(k.judged)}번 중 틀림 <b>${num(k.bad)}번(${camRatio(k.bad, k.judged)})</b> — <a href="#camera" style="color:var(--fg)">자세히 ↓</a></p>` })()
     : '<p class="mut small" style="margin:10px 0 0">정확도 주간 숫자가 아직 안 올라왔어요.</p>'
   return `<section class="today roads">${head}
   <div class="say">${say}</div>
@@ -958,13 +999,61 @@ function renderCrewList() {
 </section>`
 }
 
+// ── 신고 목록 (0413) — 한 줄씩, 누르면 내용. 원문은 스냅숏에 복사하지 않고 화면을 읽을 때만 서버에서 바로 받는다 ─────
+let RP = null // ops_report_details() 결과 · 실패하면 { err }
+const REPORT_STATUS = { pending: ['warn', '아직 안 봄'], reviewing: ['warn', '보는 중'], resolved: ['ok', '처리함'], rejected: ['info', '문제없음(반려)'] }
+const REPORT_WHO = { post: '작성자', comment: '작성자', user: '닉네임', group_ride: '방장', crew: '크루장', crew_notice: '작성자', direct_message: '보낸 사람', group_message: '보낸 사람' }
+const REPORT_GONE = { post: '지운 글', comment: '지운 댓글', group_ride: '끝난 방', crew: '해산한 크루', crew_notice: '지운 공지' }
+const nickTxt = (n, gone) => (gone ? '<span class="mut">(탈퇴한 사람)</span>' : n ? esc(n) : '<span class="mut">—</span>')
+function reportTarget(r) {
+  const t = r.target
+  const isMsg = r.target_type === 'direct_message' || r.target_type === 'group_message'
+  if (!t) return `<dt>대상 내용</dt><dd class="mut">${isMsg ? '신고 때 잡아 둔 원문이 없어요.' : '대상을 찾을 수 없어요 — 지워졌을 수 있어요.'}</dd>`
+  const rows = [`<dt>${REPORT_WHO[r.target_type] ?? '작성자'}</dt><dd>${nickTxt(t.author, t.author_gone)}</dd>`]
+  if (t.title) rows.push(`<dt>${r.target_type === 'crew' ? '크루 이름' : '제목'}</dt><dd>${esc(t.title)}</dd>`)
+  if (isMsg) {
+    const ev = t.evidence === 'expired' ? '보관 기간(1년)이 지나 원문이 지워졌어요.' : t.evidence === 'unavailable' ? '신고 때 원문을 잡지 못했어요(이미 지운 메시지).' : ''
+    rows.push(`<dt>메시지</dt><dd>${t.text ? `<div class="quote">${esc(t.text)}</div>` : `<span class="mut">${ev || '글자 없음(사진만 보냈을 수 있어요)'}</span>`}${t.edited ? '<div class="mut small">보낸 뒤 고친 적 있어요</div>' : ''}</dd>`)
+  } else if (r.target_type !== 'user') {
+    rows.push(`<dt>${r.target_type === 'post' ? '본문 앞부분' : r.target_type === 'comment' ? '댓글' : '소개'}</dt><dd>${t.text ? `<div class="quote">${esc(t.text)}</div>` : '<span class="mut">글자 없음</span>'}</dd>`)
+  }
+  if (t.deleted && REPORT_GONE[r.target_type]) rows.push(`<dt>지금</dt><dd>${pill('info', REPORT_GONE[r.target_type])}</dd>`)
+  if (t.at) rows.push(`<dt>${isMsg ? '보낸 때' : r.target_type === 'user' ? '가입' : '만든 때'}</dt><dd>${when(t.at)}</dd>`)
+  return rows.join('')
+}
+function reportRow(r) {
+  const [st, stText] = REPORT_STATUS[r.status] ?? ['info', r.status]
+  const who = r.target?.author ? ` · 대상 ${nickTxt(r.target.author, r.target.author_gone)}` : ''
+  return `<details class="rp${r.open ? ' open' : ''}"><summary>${pill(st, stText)} <b>${esc(REPORT_TYPES[r.target_type] ?? '그 밖')}</b> · ${esc(REPORT_REASONS[r.reason] ?? '기타')}<span class="mut">${when(r.created_at)} (${ago(r.created_at)})${who}</span></summary>
+  <dl>
+    <dt>신고 시각</dt><dd>${when(r.created_at)} <span class="mut small">한국 시각</span></dd>
+    <dt>신고한 사람</dt><dd>${nickTxt(r.reporter, r.reporter_gone)}</dd>
+    <dt>무엇을</dt><dd>${esc(REPORT_TYPES[r.target_type] ?? r.target_type)}</dd>
+    <dt>이유</dt><dd>${esc(REPORT_REASONS[r.reason] ?? r.reason)}</dd>
+    <dt>덧붙인 설명</dt><dd>${r.detail ? `<div class="quote">${esc(r.detail)}</div>` : '<span class="mut">없음</span>'}</dd>
+    ${reportTarget(r)}
+    <dt>처리 상태</dt><dd>${pill(st, stText)}${r.resolved_at ? ` <span class="mut small">${when(r.resolved_at)}</span>` : ''}</dd>
+  </dl></details>`
+}
+function reportList() {
+  if (!RP) return '<p class="mut small">신고 내용을 읽는 중이에요…</p>'
+  if (RP.err) {
+    const s = sec('reports')
+    const byType = s.ok && s.data.open_by_type?.length ? `<h3>처리 안 된 신고 — 무엇을 신고했나</h3><div class="tw"><table>${s.data.open_by_type.map((r) => `<tr><td>${esc(REPORT_TYPES[r.type] ?? '그 밖')}</td><td class="n">${num(r.n)}건</td></tr>`).join('')}</table></div>` : ''
+    return `<p class="mut small">신고 내용을 아직 못 읽어요 — 서버에 신고 목록 기능이 아직 안 들어갔거나 잠깐 실패했어요. 숫자는 위에 그대로 나와요.</p>${byType}`
+  }
+  const open = RP.list.filter((r) => r.open), done = RP.list.filter((r) => !r.open)
+  return `<h3>처리 안 된 신고 <small>${num(open.length)}건 · 누르면 내용</small></h3>${open.length ? open.map(reportRow).join('') : '<p class="mut small">없어요.</p>'}
+  ${done.length ? `<h3>최근 7일 처리된 신고 <small>${num(done.length)}건</small></h3>${done.map(reportRow).join('')}` : ''}
+  ${RP.list.length >= 50 ? '<p class="mut small">최근 50건까지만 보여요.</p>' : ''}`
+}
 function renderReports() {
   const s = sec('reports')
   const head = '<h2>신고 · 차단</h2>'
   const open = Number(tnow('reports_open'))
   const old = s.ok ? s.data.oldest_open_at : null
   const state = open > 0 ? (old && mins(old) > 1440 ? 'bad' : 'warn') : 'ok'
-  return `<section>${head}<p class="lead">처리 안 된 신고가 있으면 운영진 계정으로 확인해 주세요. 하루 넘게 둔 신고는 「문제」로 보여요.</p>
+  return `<section>${head}<p class="lead">처리 안 된 신고가 있으면 운영진 계정으로 확인해 주세요. 하루 넘게 둔 신고는 「문제」로 보여요. 아래 목록을 누르면 누가 무엇을 왜 신고했는지 볼 수 있어요.</p>
   <p style="margin:0 0 12px">${pill(state, STATE_TEXT[state])} ${open > 0 ? `처리 안 된 신고 <b>${num(open)}건</b>${old ? ` · 가장 오래된 것 ${when(old)} (${ago(old)})` : ''}` : '처리 안 된 신고가 없어요.'}</p>
   <div class="kpis">
     ${kpi(unit(num(tnow('reports_open')), '건'), '처리 안 된 신고', dl(tnow('reports_open'), tprev('reports_open'), { bad: true }))}
@@ -972,7 +1061,7 @@ function renderReports() {
     ${kpi(unit(num(tnow('reports7')), '건'), '7일 신고', dl(tnow('reports7'), tprev('reports7'), { bad: true }))}
     ${kpi(unit(num(tnow('blocks7')), '건'), '7일 차단', dl(tnow('blocks7'), tprev('blocks7'), { bad: true }))}
   </div>
-  ${s.ok && s.data.open_by_type.length ? `<h3>처리 안 된 신고 — 무엇을 신고했나</h3><div class="tw"><table>${s.data.open_by_type.map((r) => `<tr><td>${esc(REPORT_TYPES[r.type] ?? '그 밖')}</td><td class="n">${num(r.n)}건</td></tr>`).join('')}</table></div>` : ''}
+  ${reportList()}
   ${s.ok && s.data.reasons7.length ? `<h3>최근 7일 신고 이유</h3><div class="tw"><table>${s.data.reasons7.map((r) => `<tr><td>${esc(REPORT_REASONS[r.reason] ?? '기타')}</td><td class="n">${num(r.n)}건</td></tr>`).join('')}</table></div>` : ''}
 </section>`
 }
@@ -1755,7 +1844,7 @@ function tick() {
 async function load(manual) {
   const btn = $('reloadBtn')
   if (manual && btn) btn.disabled = true
-  const [{ data, error }, ago24] = await Promise.all([sb.rpc('ops_latest_snapshots'), sb.rpc('ops_snapshots_ago')])
+  const [{ data, error }, ago24, rp] = await Promise.all([sb.rpc('ops_latest_snapshots'), sb.rpc('ops_snapshots_ago'), sb.rpc('ops_report_details')])
   if (error) {
     if (/JWT|jwt|401/.test(error.message ?? '')) return gate()
     const r = $('readAt')
@@ -1769,6 +1858,8 @@ async function load(manual) {
   }
   S = Object.fromEntries(data.map((r) => [r.section, r]))
   A = Object.fromEntries((ago24.data ?? []).map((r) => [r.section, r]))
+  // 0413 이 없는 서버(적용 전)면 오류 — 목록 자리에 안내만, 나머지 칸은 그대로
+  RP = rp.error || !Array.isArray(rp.data) ? { err: true } : { list: rp.data }
   newest = data.reduce((m, r) => (!['mgmt', 'infra', 'health', 'settle', 'reviews', 'crashes', 'db', 'camera'].includes(r.section) && (!m || r.taken_at > m) ? r.taken_at : m), null)
   lastRead = new Date()
   paint()
@@ -1791,7 +1882,7 @@ async function gate() {
 async function logout() {
   clearInterval(timer)
   await sb.auth.signOut()
-  S = {}; A = {}; newest = null; G = null; gAt = 0; R = null; rAt = 0
+  S = {}; A = {}; RP = null; newest = null; G = null; gAt = 0; R = null; rAt = 0
   destroyCharts()
   $('app').innerHTML = ''
   $('loginPw').value = ''
