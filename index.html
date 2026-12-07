@@ -127,6 +127,13 @@ section{padding-block:120px}
 .safe h3{font-size:19px;letter-spacing:-.02em}
 .safe p{margin-top:10px;color:var(--t2);font-size:15.5px}
 @media(max-width:900px){.safe{grid-template-columns:1fr;gap:28px}}
+.grp{margin-top:88px}.grp>h3{font-size:clamp(22px,2.6vw,30px);letter-spacing:-.03em;line-height:1.25}
+.car{margin-top:88px;padding-top:56px;border-top:1px solid var(--line)}
+.car>h3{font-size:clamp(22px,2.6vw,30px);letter-spacing:-.03em;line-height:1.25}.car>p{margin-top:12px;color:var(--t2);max-width:40em;font-size:16.5px}
+.screens{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:32px}
+.screens figure{margin:0}.screens img{width:100%;height:auto;border-radius:18px;border:1px solid rgba(255,255,255,.12);box-shadow:0 0 0 6px #050506}
+.screens figcaption{margin-top:12px;color:var(--t3);font-size:14px;font-family:var(--mono)}
+@media(max-width:760px){.screens{grid-template-columns:1fr}}
 
 /* 묻는 것 */
 .faq{margin-top:48px;border-top:1px solid var(--line)}
@@ -219,12 +226,20 @@ footer a{text-decoration:none}footer a:hover{color:var(--text)}
 <div class="wrap">
 <p class="kick">토요일 아침, 유명산</p>
 <h2 class="sh">한 번의 라이딩이<br>남기는 것</h2>
-<p class="sub">단톡방에 「7시 옥천 출발」을 올리던 날을, 앱 하나로 그대로 옮겼어요.</p>
+<p class="sub">단톡방에 「7시 옥천 출발」을 올리던 날을, 그룹 라이딩 방 하나로 그대로 옮겼어요.</p>
 <div class="day">
 <div class="step"><div class="dot">1</div><time>06:50</time><h3>모인다</h3><p>방 판 하나에 몇 명이 모였고 몇 명이 준비됐는지 떠요. 호스트가 출발하면 같이 시작해요.</p><div class="shot"><img src="./shots/v3/group-room.webp" width="540" height="1173" alt="집결지에 모이는 중 10명, 준비 완료 8명이 보이는 방 화면" loading="lazy"></div></div>
 <div class="step"><div class="dot">2</div><time>07:00</time><h3>같이 달린다</h3><p>뒤처진 사람이 지도에 보이고, 신호는 이모지 하나로 보내요. 급할 땐 SOS.</p><div class="shot"><img src="./shots/v3/group-ride.webp" width="540" height="1173" alt="달리는 동안 일행이 지도에 보이는 화면" loading="lazy"></div></div>
 <div class="step"><div class="dot">3</div><time>09:40</time><h3>도착한다</h3><p>호스트가 끝내면 모두의 기록이 같이 저장돼요. 거리·속도·고도에 그날 날씨(비·기온)까지 남고, 재생하면 속도·뱅킹 바늘이 그때 그대로 움직여요. 달린 만큼 경험치가 쌓여요.</p><div class="shot fade"><img src="./shots/v3/record.webp" width="540" height="1102" alt="24.9km 라이딩 기록과 고도 그래프" loading="lazy"></div></div>
 <div class="step"><div class="dot">4</div><time>저녁</time><h3>남긴다</h3><p>달린 선을 사진 위에 얹어 카드로 만들어요. 올린 길은 누군가의 다음 코스가 돼요.</p><div class="shot fade"><img src="./shots/v3/share-card.webp" width="540" height="1102" alt="사진 위에 달린 길을 얹은 공유 카드" loading="lazy"></div></div>
+</div>
+<div class="grp">
+<h3>그룹 라이딩, 방 하나면 돼요</h3>
+<div class="safe">
+<div><h3>모일 곳과 길을 먼저</h3><p>방을 열 때 집결지·출발 시각·코스를 정해요. 최대 15명까지, 예약한 방은 출발 1시간 전에 열려요. 방마다 대화방이 같이 열려 연락은 거기서 해요.</p></div>
+<div><h3>모두 같은 길로</h3><p>호스트가 정한 코스와 경유지가 모두의 화면에 같이 떠요. 다음 회전은 화면과 음성으로 알려 줘요.</p></div>
+<div><h3>아무도 놓치지 않게</h3><p>달리는 동안 일행이 지도에 보이고, 뒤처진 사람이 바로 보여요. 신호는 이모지 하나, 급할 땐 SOS. 아이폰과 안드로이드가 섞여도 같이 달려요.</p></div>
+</div>
 </div>
 </div>
 </section>
@@ -239,6 +254,15 @@ footer a{text-decoration:none}footer a:hover{color:var(--text)}
 <div><h3>목적지 길안내</h3><p>장소를 검색해 고르면 다음 회전과 도착 시간이 계기판 위에 떠요. 경유지를 넣을 수 있고, 음성으로도 알려 줘요.</p></div>
 <div><h3>자동차전용도로는 피해서</h3><p>이륜차가 못 들어가는 고속도로·자동차전용도로를 빼고 길을 찾아요. 그래도 실제 도로 표지가 먼저예요.</p></div>
 <div><h3>벗어나면 지금 자리에서</h3><p>길을 놓쳐도 되돌아갈 필요 없어요. 지금 있는 곳에서 경로를 다시 찾아요. 다른 내비를 켰다 돌아와도 [이어서 안내] 한 번이면 돼요.</p></div>
+</div>
+<div class="car">
+<p class="kick">CarPlay · Android Auto</p>
+<h3>바이크 화면에서도<br>다음 회전 그대로</h3>
+<p>CarPlay나 Android Auto가 되는 바이크·디스플레이에 연결하면 폰을 꺼내지 않아도 돼요. 다음 회전·남은 거리·도착 시각이 차 화면에 뜨고, 음성으로도 알려 줘요. 목적지와 최근 검색도 그 화면에서 고르고, 기록 시작과 끝내기도 거기서 해요.</p>
+<div class="screens">
+<figure><img src="./shots/v3/carplay.webp" width="1200" height="720" alt="CarPlay 화면 — 100m 앞 좌회전, 11시 24분 도착 안내" loading="lazy"><figcaption>iPhone · CarPlay</figcaption></figure>
+<figure><img src="./shots/v3/android-auto.webp" width="1200" height="648" alt="Android Auto 화면 — 90m 앞 좌회전, 11시 29분 도착 안내" loading="lazy"><figcaption>Android · Android Auto</figcaption></figure>
+</div>
 </div>
 </div>
 </section>
