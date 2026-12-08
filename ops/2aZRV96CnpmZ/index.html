@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-244N0Pgrr3Lr/8YkC9+Gk97VHMHPcpVUSgkimXLHWOM=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js https://cdn.jsdelivr.net/npm/uplot@1.6.32/dist/uPlot.iife.min.js; style-src 'unsafe-inline'; connect-src https://oefeqwkvbnhlkwjpvpwv.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-l92/60oZifPTn80Q5b9wZX07T8ULzWHrVL9UV3ZKFss=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js https://cdn.jsdelivr.net/npm/uplot@1.6.32/dist/uPlot.iife.min.js; style-src 'unsafe-inline'; connect-src https://oefeqwkvbnhlkwjpvpwv.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
 <title>Rideon 운영판</title>
 <style>
-:root{--bg:#f5f6f3;--fg:#15171a;--mut:#5d646c;--card:#ffffff;--line:#e2e5e0;--acc:#4f7a00;--accbg:#eef7d9;--warn:#a14a00;--warnbg:#fff1dc;--bad:#c42b2b;--badbg:#fde8e8;--bar:#8fbf1f;--bar2:#d9dfd2;--bar3:#c9d3bd;--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0e10;--fg:#eef0f2;--mut:#a0a7af;--card:#17191c;--line:#2a2d31;--acc:#c9f53d;--accbg:#22300a;--warn:#fbbf24;--warnbg:#2e2106;--bad:#ff7070;--badbg:#3a1414;--bar:#c9f53d;--bar2:#33373c;--bar3:#4a4f55;--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0d0e10;--fg:#eef0f2;--mut:#a0a7af;--card:#17191c;--line:#2a2d31;--acc:#c9f53d;--accbg:#22300a;--warn:#fbbf24;--warnbg:#2e2106;--bad:#ff7070;--badbg:#3a1414;--bar:#c9f53d;--bar2:#33373c;--bar3:#4a4f55;--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;color-scheme:dark}
+:root{--bg:#f5f6f3;--fg:#15171a;--mut:#5d646c;--card:#ffffff;--line:#e2e5e0;--acc:#4f7a00;--accbg:#eef7d9;--warn:#a14a00;--warnbg:#fff1dc;--bad:#c42b2b;--badbg:#fde8e8;--bar:#8fbf1f;--bar2:#d9dfd2;--bar3:#c9d3bd;--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--wxrain:rgba(42,120,214,.14);--wxsnow:rgba(93,100,108,.22)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0e10;--fg:#eef0f2;--mut:#a0a7af;--card:#17191c;--line:#2a2d31;--acc:#c9f53d;--accbg:#22300a;--warn:#fbbf24;--warnbg:#2e2106;--bad:#ff7070;--badbg:#3a1414;--bar:#c9f53d;--bar2:#33373c;--bar3:#4a4f55;--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--wxrain:rgba(57,135,229,.24);--wxsnow:rgba(238,240,242,.17);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d0e10;--fg:#eef0f2;--mut:#a0a7af;--card:#17191c;--line:#2a2d31;--acc:#c9f53d;--accbg:#22300a;--warn:#fbbf24;--warnbg:#2e2106;--bad:#ff7070;--badbg:#3a1414;--bar:#c9f53d;--bar2:#33373c;--bar3:#4a4f55;--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--wxrain:rgba(57,135,229,.24);--wxsnow:rgba(238,240,242,.17);color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;margin:0;padding-block:20px;padding-inline:16px;font-size:14px;line-height:1.5}
 .wrap{max-width:1240px;margin:0 auto;display:grid;gap:16px}
 header h1{font-size:24px;margin:0;letter-spacing:-.02em;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -154,6 +154,10 @@ table.cm td b{font-size:15px}
 .rp dt{color:var(--mut)}
 .rp dd{margin:0;overflow-wrap:anywhere}
 .rp .quote{white-space:pre-wrap;border-left:3px solid var(--line);padding-left:8px}
+/* 날씨·기온별 접속과 주행 (0439) — 비·눈 온 날 배경 칠의 범례 */
+.wxkey{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px;border:1px solid var(--line)}
+.wx .say{margin:0 0 12px;padding:12px 14px;border-radius:12px;background:var(--accbg);display:grid;gap:4px;font-size:14px}
+.wx td.lab{white-space:nowrap}
 [hidden]{display:none!important}
 </style>
 </head><body>
@@ -312,8 +316,10 @@ function issues(newest) {
   const add = (state, text) => out.push({ state, text })
   const m = mins(newest)
   if (m == null || m > STALE_SNAPSHOT_MIN) add('bad', `운영판 숫자가 ${m == null ? '아직' : `${Math.round(m)}분째`} 새로 안 들어와요 — 개발자에게 알려 주세요`)
-  const failed = Object.entries(S).filter(([k, r]) => !r.ok && k !== 'reviews' && k !== 'crashes' && k !== 'camera').map(([k]) => k)
+  const failed = Object.entries(S).filter(([k, r]) => !r.ok && k !== 'reviews' && k !== 'crashes' && k !== 'camera' && k !== 'weather').map(([k]) => k)
   if (failed.length) add('warn', `일부 칸(${failed.length}개)의 숫자를 못 읽었어요`)
+  // 0439 날씨 — 마지막 시도가 실패면(성공해 최신이면 더 묻지 않아 실패 행이 마지막으로 남지 않는다)
+  if (S.weather && !S.weather.ok) add('warn', '기상청 날씨를 못 받고 있어요 — 「날씨·기온별 앱 접속과 주행」 칸을 보고 개발자에게 알려 주세요')
   const open = tnow('reports_open')
   if (Number(open) > 0) {
     const old = sec('reports').ok ? sec('reports').data.oldest_open_at : null
@@ -335,6 +341,7 @@ function issues(newest) {
   for (const x of crashIssues()) add(x.state, x.text)
   for (const x of reviewIssues()) add(x.state, x.text)
   for (const x of cameraIssues()) add(x.state, x.text)
+  for (const x of nearMissIssues()) add(x.state, x.text)
   for (const x of roadsIssues()) add(x.state, x.text)
   for (const x of expiryRows()) if (x.state !== 'ok') add(x.state, `${x.name} — ${x.left}`)
   const hv = healthVerdict()
@@ -809,27 +816,44 @@ function cameraIssues() {
   return []
 }
 /** 주별 틀림%·놓침% 선 두 줄 */
-function cameraTrend(weeks) {
-  const pts = (weeks ?? []).filter((w) => isNum(w.bad_pct) || isNum(w.miss_pct))
+function cameraTrend(weeks, scoreV = 1) {
+  // 채점 판이 다른 주(옛 셈 — 2026-12-03 판 2 전)는 한 선에 섞지 않는다
+  const pts = (weeks ?? []).filter((w) => (w.score ?? 1) === scoreV && (isNum(w.bad_pct) || isNum(w.miss_pct)))
   if (pts.length < 2) return '<p class="mut small">주가 둘 이상 쌓이면 추이 선이 나와요.</p>'
   const W = 560, H = 140, top = 14, bottom = 18, left = 4
-  const max = Math.max(5, ...pts.flatMap((w) => [Number(w.bad_pct) || 0, Number(w.miss_pct) || 0])) * 1.15
+  const max = Math.max(5, ...pts.flatMap((w) => [Number(w.bad_pct) || 0, Number(w.miss_pct) || 0, Number(w.mm_bad_pct) || 0, Number(w.mm_miss_pct) || 0])) * 1.15
+  const hasMM = pts.some((w) => isNum(w.mm_bad_pct) || isNum(w.mm_miss_pct))
   const x = (i) => left + ((W - left * 2) * i) / (pts.length - 1)
   const y = (v) => H - bottom - ((H - top - bottom) * v) / max
-  const line = (k, color) => {
+  const line = (k, color, dash = '') => {
     const d = pts.map((w, i) => (isNum(w[k]) ? `${x(i).toFixed(1)},${y(Number(w[k])).toFixed(1)}` : null)).filter(Boolean).join(' ')
     const dots = pts.map((w, i) => (isNum(w[k]) ? `<circle cx="${x(i).toFixed(1)}" cy="${y(Number(w[k])).toFixed(1)}" r="3" fill="${color}"><title>${esc(w.week)} ${num(w[k], 2)}%</title></circle>` : '')).join('')
-    return `<polyline points="${d}" fill="none" stroke="${color}" stroke-width="2"></polyline>${dots}`
+    return `<polyline points="${d}" fill="none" stroke="${color}" stroke-width="2"${dash ? ` stroke-dasharray="${dash}"` : ''}></polyline>${dots}`
   }
   return `<div class="chart" role="img" aria-label="주별 틀림·놓침 비율">
-    <div class="t"><b>주별 추이</b><span class="mut"><span style="color:var(--s2)">●</span> 틀림% <span style="color:var(--s1)">●</span> 놓침% · 점 위에 손을 올리면 숫자</span></div>
+    <div class="t"><b>주별 추이</b><span class="mut"><span style="color:var(--s2)">●</span> 틀림% <span style="color:var(--s1)">●</span> 놓침%${hasMM ? ' · 점선 = 맵매칭(시험)' : ''} · 점 위에 손을 올리면 숫자</span></div>
     <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
       <line x1="0" y1="${H - bottom}" x2="${W}" y2="${H - bottom}" stroke="var(--line)"></line>
       <text x="0" y="10" font-size="10" fill="var(--mut)">${num(max, 0)}%</text>
       ${line('bad_pct', 'var(--s2)')}${line('miss_pct', 'var(--s1)')}
+      ${hasMM ? line('mm_bad_pct', 'var(--s2)', '5 4') + line('mm_miss_pct', 'var(--s1)', '5 4') : ''}
       <text x="0" y="${H - 4}" font-size="10" fill="var(--mut)">${esc(pts[0].week)}</text>
       <text x="${W}" y="${H - 4}" font-size="10" fill="var(--mut)" text-anchor="end">${esc(pts[pts.length - 1].week)}</text>
     </svg></div>`
+}
+/** 맵매칭(시험) 나란히 — 2026-12-03 대표 결정 「45엔 꺼둔 채 4주 동안 지금 판정과 나란히 기록만, 수치 좋으면 켠다」.
+ *  같은 주행·같은 채점(score.py)으로 앞단 HMM 판정기를 재생한 수 — 앱에서는 꺼져 있다 */
+function cameraMM(p) {
+  const m = p.mapmatch
+  if (!m) return ''
+  if (m.error) return `<p class="small mut" style="margin:8px 0">${pill('warn', '맵매칭(시험)')} 이번 회차는 못 쟀어요 — ${esc(m.error)}</p>`
+  const rows = [['이번 주', p.this_week, m.this_week], [`최근 ${num((p.window?.weeks ?? []).length)}주`, p.window_total, m.window_total]]
+  const f = (a, b, key) => { const x = camCounts(a), y = camCounts(b); const pa = { miss: [x.miss, x.pass], bad: [x.bad, x.judged], late: [x.late, x.ok] }[key], pb = { miss: [y.miss, y.pass], bad: [y.bad, y.judged], late: [y.late, y.ok] }[key]; return `<td class="n" title="${ofTxt(...pa)}">${cntPct(...pa)}</td><td class="n" title="${ofTxt(...pb)}">${cntPct(...pb)}</td>` }
+  const tr = rows.filter(([, a, b]) => a && b).map(([n, a, b]) => `<tr><td>${n}</td>${f(a, b, 'miss')}${f(a, b, 'bad')}${f(a, b, 'late')}<td class="n">${num(a.ann)} / ${num(b.ann)}</td></tr>`).join('')
+  if (!tr) return ''
+  return `<details style="margin-top:12px"><summary class="small" style="cursor:pointer">맵매칭(시험) 나란히 — 앱에서는 꺼져 있어요 · 같은 주행·같은 채점</summary>
+  <div class="tw"><table><tr><th></th><th class="n">놓침<br><small>지금</small></th><th class="n">놓침<br><small>맵매칭</small></th><th class="n">틀림<br><small>지금</small></th><th class="n">틀림<br><small>맵매칭</small></th><th class="n">늦음<br><small>지금</small></th><th class="n">늦음<br><small>맵매칭</small></th><th class="n">울린 알림<br><small>지금 / 맵매칭</small></th></tr>${tr}</table></div>
+  <p class="mut small">앞단 맵매칭이 길을 고른 측위 ${isNum(m.via_mm_pct) ? `${num(m.via_mm_pct, 1)}%` : '—'} · 판 ${num(m.v)}. 4주 동안 수치가 좋으면 켜요.</p></details>`
 }
 /** 비율은 늘 분자/분모와 함께 — 「53%」만 덩그러니 두지 않는다(2026-12-01 사용자 「총 갯수부터 해서 퍼센테이지로」) */
 const camRatio = (a, b, digits = 1) => (isNum(a) && isNum(b) && Number(b) > 0 ? `${num((100 * Number(a)) / Number(b), digits)}%` : '—')
@@ -840,8 +864,9 @@ function camCounts(r) {
   const n = (k) => (isNum(r[k]) ? Number(r[k]) : null)
   const pass = n('pass'), miss = n('miss'), ann = n('ann'), ok = n('ok'), bad = n('bad'), late = n('late')
   const edge = n('edge'), ended = n('ended')
+  const off = isNum(r.off_opp) || isNum(r.off_cross) ? (Number(r.off_opp) || 0) + (Number(r.off_cross) || 0) : null
   return {
-    pass, miss, covered: pass != null && miss != null ? pass - miss : null,
+    pass, miss, off, covered: pass != null && miss != null ? pass - miss : null,
     ann, ok, bad, late, judged: ok != null && bad != null ? ok + bad : null,
     // worst 표는 edge·ended 를 따로 싣지 않는다 — 울림 − 맞음 − 틀림이 그 합이다
     set: edge != null && ended != null ? edge + ended : ann != null && ok != null && bad != null ? ann - ok - bad : null,
@@ -855,15 +880,17 @@ function renderCamera() {
   const s = sec('camera'), p = s.data ?? {}
   const tw = p.this_week ?? {}, c = p.corrections ?? {}
   const k = camCounts(tw)
+  const sv = p.score ?? null // 채점 판 2(2026-12-03)부터 — 없으면 옛 셈
+  const lateS = sv?.late_lead_s ?? 8
   const stale = mins(s.at) > CAMERA_STALE_H * 60
   const prev = (p.weeks ?? []).slice(-2)[0]
-  const d = (key) => (prev && prev.week !== p.week && isNum(prev[key]) && isNum(tw[key]) ? Number(tw[key]) - Number(prev[key]) : null)
+  const d = (key) => (prev && prev.week !== p.week && (prev.score ?? 1) === (p.score?.v ?? 1) && isNum(prev[key]) && isNum(tw[key]) ? Number(tw[key]) - Number(prev[key]) : null)
   const delta = (key) => { const v = d(key); return v == null ? '' : `<span class="d ${v > 0.05 ? 'bad' : v < -0.05 ? 'good' : 'eq'}" style="font-size:12px" title="지난주보다">${v > 0 ? '▲' : v < 0 ? '▼' : ''}${num(Math.abs(v), 1)}%p</span>` }
   // 이번 주 — 위: 카메라를 지날 때(분모 = 지나간 수) · 아래: 알림이 울릴 때(분모 = 울린 알림 중 판정한 것)
   const line = (label, count, pctOf, of, dk, sub = false) => `<tr${sub ? '' : ' class="cm-top"'}><td${sub ? ' class="cm-sub"' : ''}>${label}</td><td class="n"><b>${num(count)}</b>번</td><td class="n">${pctOf}</td><td class="n mut small">${of}</td><td class="n">${dk ? delta(dk) : ''}</td></tr>`
   const flow = `<div class="tw"><table class="cm">
     <tr><th></th><th class="n">개수</th><th class="n">비율</th><th class="n">분자 / 분모</th><th class="n">지난주보다</th></tr>
-    ${line('라이더가 실제로 지나간 카메라', k.pass, '', '', '')}
+    ${line(sv ? '라이더가 단속 방향으로 지나간 카메라' : '라이더가 실제로 지나간 카메라', k.pass, '', '', '')}
     ${line('└ 그중 알림이 울린 것', k.covered, camRatio(k.covered, k.pass), ofTxt(k.covered, k.pass), '', true)}
     ${line('└ 그중 놓친 것(안 울림)', k.miss, `<b>${camRatio(k.miss, k.pass)}</b>`, ofTxt(k.miss, k.pass), 'miss_pct', true)}
     ${line('울린 알림', k.ann, '', '', '')}
@@ -871,6 +898,7 @@ function renderCamera() {
     ${line('└ 틀린 것(그 카메라를 안 지남)', k.bad, `<b>${camRatio(k.bad, k.judged)}</b>`, ofTxt(k.bad, k.judged), 'bad_pct', true)}
     ${line('└ 맞게 울렸지만 늦은 것', k.late, camRatio(k.late, k.ok), `${ofTxt(k.late, k.ok)} <span class="mut">(맞게 울린 것 중)</span>`, 'late_pct', true)}
     ${line('└ 판정에서 뺀 것(30~45m 옆 · 주행 끝남)', k.set, '', '', '', true)}
+    ${k.off != null ? line('단속 방향이 아닌 통과(반대 차로·가로지름 — 놓침에서 뺌)', k.off, '', `<span class="mut">반대 ${num(tw.off_opp)} · 가로 ${num(tw.off_cross)}</span>`, '') : ''}
   </table></div>`
   const cls = CAMERA_CLS.filter(([key]) => p.cls?.[key]).map(([key, n]) => { const r = camCounts(p.cls[key]); return `<tr><td>${n}</td><td class="n">${num(r.pass)}</td><td class="n" title="${ofTxt(r.miss, r.pass)}">${cntPct(r.miss, r.pass)}</td><td class="n">${num(r.ann)}</td><td class="n" title="${ofTxt(r.bad, r.judged)}">${cntPct(r.bad, r.judged)}</td><td class="n" title="${ofTxt(r.late, r.ok)}">${cntPct(r.late, r.ok)}</td><td class="n">${num(r.set)}</td></tr>` }).join('')
   const worst = (p.cards?.worst ?? []).map((w) => { const r = camCounts(w); return `<tr><td><code>${esc(w.id)}</code></td><td class="n">${num(r.pass)}</td><td class="n" title="${ofTxt(r.miss, r.pass)}">${cntPct(r.miss, r.pass)}</td><td class="n">${num(r.ann)}</td><td class="n" title="${ofTxt(r.bad, r.judged)}">${cntPct(r.bad, r.judged)}</td></tr>` }).join('')
@@ -879,11 +907,12 @@ function renderCamera() {
     ? `${pill('ok', '새 보정판')} v${num(c.version)} 채택 — ${esc(c.kinds ?? '')} · 틀림 ${pctTxt(c.before?.bad_pct)} → ${pctTxt(c.after?.bad_pct)} · 놓침 ${pctTxt(c.before?.miss_pct)} → ${pctTxt(c.after?.miss_pct)}`
     : `${pill('info', '보정판 그대로')} v${num(c.version ?? 0)} — 후보 다시 붙이기 ${num(c.candidates?.snap)} · 방향 빼기 ${num(c.candidates?.prune)} · 길안내 중에만 ${num(c.candidates?.demote)} · 복귀 ${num(c.candidates?.restore)}${(c.tried ?? []).length ? ` · 시험 ${c.tried.length}번 모두 기각(좋아지지 않으면 이전 판 유지)` : ''}`
   return `<section>${head}
-  <p class="lead"><b>「지나간 카메라」는 라이더가 그 카메라 앞을 실제로 지나간 횟수예요</b>(시속 15km 이상 · 같은 카메라를 두 라이더가 지나면 2번). 지나기 전 10분 안에 그 카메라 알림이 울렸으면 「울림」, 아니면 「놓침」이에요. 「틀림」은 알림이 울렸는데 그 카메라를 안 지난 것이에요 — 30~45m 옆을 지난 것(넓은 길·반대 차로)과 카메라 앞에서 주행이 끝난 것은 맞다 틀리다 하지 않고 따로 세요. 「늦음」은 맞게 울렸지만 카메라까지 8초가 안 남았거나 알림 거리의 절반 안쪽에서 울린 것이에요. 개인 경로·사용자는 싣지 않고 숫자만 올라와요. 고칠 일이 있으면 배치가 재생으로 확인한 뒤 스스로 고쳐요 — 여기서는 숫자가 나빠지지 않는지만 보면 돼요.</p>
+  <p class="lead"><b>「지나간 카메라」는 라이더가 그 카메라 앞을 실제로 지나간 횟수예요</b>(시속 15km 이상 · 같은 카메라를 두 라이더가 지나면 2번). 지나기 전 10분 안에 그 카메라 알림이 울렸으면 「울림」, 아니면 「놓침」이에요. 「틀림」은 알림이 울렸는데 그 카메라를 안 지난 것이에요 — 30~45m 옆을 지난 것(넓은 길·반대 차로)과 카메라 앞에서 주행이 끝난 것은 맞다 틀리다 하지 않고 따로 세요. ${sv ? `「지나간 카메라」는 그 카메라가 단속하는 방향으로 지난 것만 세요 — 반대 차로로 지나거나 교차로를 가로지른 것은 그 카메라가 찍지 않으니 놓침이 아니에요(따로 세요). 구간단속 끝 카메라는 같은 구간 시작을 알렸으면 알린 것이에요. 「늦음」은 맞게 울렸지만 소리가 카메라 통과 ${num(lateS)}초 전보다 늦게 난 것이에요(음성 한 문장 + 반응 + 제한속도까지 줄일 시간).` : '「늦음」은 맞게 울렸지만 카메라까지 8초가 안 남았거나 알림 거리의 절반 안쪽에서 울린 것이에요(옛 셈 — 2단 소리 설계보다 엄해 부풀었다).'} 개인 경로·사용자는 싣지 않고 숫자만 올라와요. 고칠 일이 있으면 배치가 재생으로 확인한 뒤 스스로 고쳐요 — 여기서는 숫자가 나빠지지 않는지만 보면 돼요.</p>
   <p style="margin:0 0 12px">${pill(stale ? 'warn' : 'ok', stale ? '주의' : '정상')} ${esc(p.week ?? '')} · 마지막으로 올라온 때 <b>${s.at ? `${when(s.at)} · ${ago(s.at)}` : '—'}</b> · 주행 ${num(p.window?.routes)}건 · ${num(p.window?.km)}km(최근 ${num((p.window?.weeks ?? []).length)}주)</p>
   <h3>이번 주(${esc(p.week ?? '')})</h3>
   ${flow}
-  ${cameraTrend(p.weeks)}
+  ${cameraTrend(p.weeks, p.score?.v ?? 1)}
+  ${cameraMM(p)}
   <p class="small" style="margin:12px 0">${corrLine}</p>
   <div class="charts">
     <div style="min-width:0"><h3>도로 유형별 <small>최근 ${num((p.window?.weeks ?? []).length)}주 · 개수 · 비율</small></h3><div class="tw"><table><tr><th>유형</th><th class="n">지나간 카메라</th><th class="n">놓침<br><small>지나간 것 중</small></th><th class="n">울린 알림</th><th class="n">틀림<br><small>판정한 알림 중</small></th><th class="n">늦음<br><small>맞게 울린 것 중</small></th><th class="n">판정 뺌<br><small>30~45m·끝남</small></th></tr>${cls}</table></div></div>
@@ -891,7 +920,7 @@ function renderCamera() {
   </div>
   <p class="mut small" style="margin-top:6px">비율 칸에 손을 올리면 분자 / 분모가 나와요. 「판정한 알림」은 울린 알림에서 30~45m 옆·주행 끝남을 뺀 것이에요.</p>
   ${rules ? `<details style="margin-top:12px"><summary class="small" style="cursor:pointer">규칙 숫자를 바꾸면(같은 주행으로 잼 · 적용하지 않음 · %p)</summary><div class="tw"><table><tr><th>규칙</th><th class="n">지금 → 바꿔 봄</th><th class="n">틀림</th><th class="n">놓침</th><th class="n">늦음</th></tr>${rules}</table></div></details>` : ''}
-  <p class="mut small" style="margin-top:8px">판정기 ${esc(p.judge?.sha ?? '—')} · 묶음 ${esc(p.bundle?.input_hash ?? '—')} · 보정판 v${num(p.bundle?.corrections_version ?? 0)}</p>
+  <p class="mut small" style="margin-top:8px">판정기 ${esc(p.judge?.sha ?? '—')} · 묶음 ${esc(p.bundle?.input_hash ?? '—')} · 보정판 v${num(p.bundle?.corrections_version ?? 0)} · 채점 판 ${num(sv?.v ?? 1)}</p>
 </section>`
 }
 
@@ -996,6 +1025,53 @@ function renderCrewList() {
   <p class="small" style="margin:0 0 8px">크루 ${num(s.data.total ?? list.length)}개</p>
   <div class="tw"><table>${headRow}${first.map(row).join('')}</table></div>
   ${rest.length ? `<details style="margin-top:8px"><summary class="small" style="cursor:pointer">나머지 ${rest.length}개 더 보기</summary><div class="tw"><table>${headRow}${rest.map(row).join('')}</table></div></details>` : ''}
+</section>`
+}
+
+// ── 거리 배지 문턱 바로 아래 (0420) — 한 번·누적·크루 거리 배지와 거리 달 챌린지 문턱에 1km 못 미치고 끝난 최근 30일 기록.
+//    자동 지급 아님 — 운영진이 줄지 정한다(2026-12-03 시라소니 499.878 · 방랑자 299.525 를 문의로야 알았다). 스냅숏에 복사하지 않고 화면을 읽을 때만
+let NM = null // ops_badge_near_misses() 결과 · 실패하면 { err }
+const NM_LADDER = { single: '한 번에', total: '누적', crew: '크루 거리', challenge: '월간 챌린지' }
+const NM_FRESH_DAYS = 7
+const kmTxt = (n) => `${num(n, 3)}km`
+/** 이미 놓친 것이 굳은 줄(한 번에 · 끝난 달 챌린지) 중 7일 안·아직 못 받은 것 — 누적·크루 거리는 다음 주행에 넘을 수 있어 띠에 안 올린다 */
+function nearMissFresh() {
+  if (!NM || NM.err) return []
+  const lim = NM_FRESH_DAYS * 86400e3
+  return NM.list.filter((x) => {
+    if (x.earned) return false
+    if (x.ladder === 'single') return Date.now() - Date.parse(x.ride?.ended_at) <= lim
+    if (x.ladder === 'challenge' && x.month) {
+      const [y, m] = x.month.split('-').map(Number)
+      return Date.now() - Date.UTC(y, m, 1, -9) <= lim // 그달이 끝난(KST 다음 달 1일 0시) 뒤 7일
+    }
+    return false
+  })
+}
+function nearMissIssues() {
+  const n = nearMissFresh().length
+  return n ? [{ state: 'warn', text: `배지 문턱 1km 안에서 끝난 기록 ${num(n)}건(아직 못 받음) — 줄지 정해 주세요` }] : []
+}
+function nearMissRow(x) {
+  const what = `${esc(x.badge ?? '')} <span class="mut small">${esc(NM_LADDER[x.ladder] ?? x.ladder)} ${num(x.goal)}km${x.month ? ` · ${esc(x.month)}` : ''}</span>`
+  const ride = x.ride ? `${esc(x.ride.title || '(제목 없음)')}<div class="mut small">${when(x.ride.ended_at)} 끝 · ${kmTxt(x.ride.km)}</div>` : '<span class="mut">—</span>'
+  const st = x.earned ? `${pill('ok', '받음')}<div class="mut small">${when(x.earned_at)}</div>` : pill('warn', '못 받음')
+  return `<tr><td>${st}</td><td>${esc(x.nickname ?? '—')}</td><td>${what}</td><td>${ride}</td>
+    <td class="n"><b>${kmTxt(x.short_km)}</b><div class="mut small">${x.ladder === 'single' ? '이 기록' : x.ladder === 'challenge' ? '그달 합' : '그때 합'} ${kmTxt(x.value)}</div></td></tr>`
+}
+function renderNearMiss() {
+  const head = '<h2>거리 배지 문턱 바로 아래</h2>'
+  const lead = '<p class="lead">한 번에·누적·크루 거리 배지와 거리 달 챌린지 문턱에 <b>1km 못 미치고</b> 끝난 최근 30일 기록이에요. 자동으로 주지 않아요 — 줄지는 운영진이 정해요(닉네임과 끝난 시각으로 기록을 찾아요). 누적·크루 거리는 다음 주행에 넘을 수 있어요.</p>'
+  if (!NM) return `<section>${head}${lead}<p class="mut small">읽는 중이에요…</p></section>`
+  if (NM.err) return `<section>${head}${lead}<p class="mut small">아직 못 읽어요 — 서버에 이 기능이 아직 안 들어갔거나 잠깐 실패했어요.</p></section>`
+  const todo = NM.list.filter((x) => !x.earned), done = NM.list.filter((x) => x.earned)
+  const headRow = '<tr><th>상태</th><th>닉네임</th><th>배지</th><th>기록</th><th class="n">모자람</th></tr>'
+  const fresh = nearMissFresh().length
+  return `<section>${head}${lead}
+  <p style="margin:0 0 12px">${fresh ? `${pill('warn', STATE_TEXT.warn)} 7일 안에 놓친 것 <b>${num(fresh)}건</b>` : `${pill('ok', STATE_TEXT.ok)} 7일 안에 놓친 것 없음`} <span class="mut small">· 못 받은 줄 ${num(todo.length)} · 그 뒤 받은 줄 ${num(done.length)}</span></p>
+  ${todo.length ? `<div class="tw"><table>${headRow}${todo.map(nearMissRow).join('')}</table></div>` : '<p class="mut small">못 받은 줄이 없어요.</p>'}
+  ${done.length ? `<details style="margin-top:8px"><summary class="small" style="cursor:pointer">그 뒤 받은 줄 ${num(done.length)}개</summary><div class="tw"><table>${headRow}${done.map(nearMissRow).join('')}</table></div></details>` : ''}
+  ${NM.list.length >= 80 ? '<p class="mut small">최근 80줄까지만 보여요.</p>' : ''}
 </section>`
 }
 
@@ -1565,7 +1641,9 @@ function card(id, title, big, sub, { wide = false } = {}) {
     <details class="tv"><summary>표로 보기</summary><div class="tw"></div></details></div>`
 }
 
-/** cfg: { x: 초[], step: '5m'|'hour'|'day', series: [{ label, data, color: '--s1', dash?, fmt? }], floor?: y 최소 위 끝 } */
+/** cfg: { x: 초[], step: '5m'|'hour'|'day', series: [{ label, data, color: '--s1', dash?, fmt?, scale?: 'c' }], floor?: y 최소 위 끝,
+ *    right?: { range: [lo, hi], fmt } — scale 'c' 계열의 오른쪽 축(0439 기온) · bands?: (i) => '--토큰'|null — 그날 배경 칠(비·눈) ·
+ *    note?: (i) => 문자열 — 읽기 줄 끝에 덧붙임 · list?: 그래프를 모아 둘 배열(기본 charts — 다른 칸이 따로 부수려면) } */
 function mountChart(id, cfg) {
   const el = document.getElementById(id)
   if (!el) return
@@ -1590,6 +1668,8 @@ function mountChart(id, cfg) {
       row.append(key, b, document.createTextNode(` ${s.label}`))
       ro.append(row)
     }
+    const extra = cfg.note ? cfg.note(idx) : ''
+    if (extra) { const n = document.createElement('span'); n.textContent = extra; ro.append(n) }
   }
   const ink = cssVar('--mut'), grid = cssVar('--line')
   const small = window.innerWidth < 560
@@ -1600,23 +1680,39 @@ function mountChart(id, cfg) {
     if (span <= 2.1 * 86400) return Number(p.hour) === 0 ? md2(v) : `${Number(p.hour)}시`
     return md2(v)
   }
-  const top = Math.max(cfg.floor ?? 0, ...cfg.series.map((s) => maxOf(s.data)))
+  const top = Math.max(cfg.floor ?? 0, ...cfg.series.filter((s) => s.scale !== 'c').map((s) => maxOf(s.data)))
   const opts = {
     width: Math.max(220, holder.clientWidth),
     height: small ? 150 : 180,
     tzDate: (ts) => uPlot.tzDate(new Date(ts * 1e3), 'Asia/Seoul'),
     legend: { show: false },
     cursor: { drag: { x: false, y: false, setScale: false }, y: false, points: { size: 8, width: 2 } },
-    scales: { x: { time: true }, y: { range: () => [0, niceMax(top)] } },
+    scales: { x: { time: true }, y: { range: () => [0, niceMax(top)] }, ...(cfg.right ? { c: { range: () => cfg.right.range } } : {}) },
     axes: [
       { stroke: ink, font: FONT, size: 30, grid: { show: false }, ticks: { stroke: grid, size: 4, width: 1 }, space: small ? 48 : 64, values: (u, splits) => splits.map(xfmt) },
       { stroke: ink, font: FONT, grid: { stroke: grid, width: 1 }, ticks: { show: false }, size: 40, space: 32, values: (u, splits) => splits.map((v) => (Number.isInteger(v) ? num(v) : num(v, 1))) },
+      ...(cfg.right ? [{ scale: 'c', side: 1, stroke: ink, font: FONT, grid: { show: false }, ticks: { show: false }, size: 40, space: 32, values: (u, splits) => splits.map((v) => cfg.right.fmt(v)) }] : []),
     ],
     series: [{}, ...cfg.series.map((s) => ({
-      label: s.label, stroke: cssVar(s.color), width: s.width ?? 2, dash: s.dash, spanGaps: !!s.spanGaps,
+      label: s.label, stroke: cssVar(s.color), width: s.width ?? 2, dash: s.dash, spanGaps: !!s.spanGaps, scale: s.scale ?? 'y',
       points: { show: cfg.step === 'day' && cfg.x.length <= 31, size: 6, fill: cssVar('--card') },
     }))],
-    hooks: { setCursor: [(u) => readout(u.cursor.idx)] },
+    hooks: {
+      setCursor: [(u) => readout(u.cursor.idx)],
+      // 그날 배경 칠 — 선보다 아래(지운 직후)에. 하루 칸 = 그날 0시 ± 12시간
+      ...(cfg.bands ? { drawClear: [(u) => {
+        const ctx = u.ctx, { top: y0, height: h } = u.bbox
+        ctx.save()
+        for (let i = 0; i < cfg.x.length; i++) {
+          const tok = cfg.bands(i)
+          if (!tok) continue
+          const a = u.valToPos(cfg.x[i] - 43200, 'x', true), b = u.valToPos(cfg.x[i] + 43200, 'x', true)
+          ctx.fillStyle = cssVar(tok)
+          ctx.fillRect(a, y0, Math.max(1, b - a), h)
+        }
+        ctx.restore()
+      }] } : {}),
+    },
   }
   holder.replaceChildren()
   const u = new uPlot(opts, [cfg.x, ...cfg.series.map((s) => s.data)], holder)
@@ -1636,11 +1732,11 @@ function mountChart(id, cfg) {
     const rows = []
     for (let i = cfg.x.length - 1; i >= 0 && rows.length < 120; i--) {
       if (!cfg.series.some((s) => s.data[i] != null)) continue
-      rows.push(`<tr><td>${esc(tLabel(cfg.x[i], cfg.step))}</td>${cfg.series.map((s) => `<td class="n">${esc(fmt(s, s.data[i]))}</td>`).join('')}</tr>`)
+      rows.push(`<tr><td>${esc(tLabel(cfg.x[i], cfg.step))}</td>${cfg.series.map((s) => `<td class="n">${esc(fmt(s, s.data[i]))}</td>`).join('')}${cfg.note ? `<td>${esc(cfg.note(i))}</td>` : ''}</tr>`)
     }
-    tv.querySelector('.tw').innerHTML = `<table><tr><th>때</th>${cfg.series.map((s) => `<th class="n">${esc(s.label)}</th>`).join('')}</tr>${rows.join('')}</table>`
+    tv.querySelector('.tw').innerHTML = `<table><tr><th>때</th>${cfg.series.map((s) => `<th class="n">${esc(s.label)}</th>`).join('')}${cfg.note ? `<th>${esc(cfg.noteLabel ?? '')}</th>` : ''}</tr>${rows.join('')}</table>`
   }
-  charts.push({ u, holder })
+  ;(cfg.list ?? charts).push({ u, holder })
 }
 
 function destroyCharts() { for (const c of charts) c.u.destroy(); charts = [] }
@@ -1750,6 +1846,144 @@ function renderFunnelBars() {
   }).join('')}</div></div>`
 }
 
+// ── 날씨·기온별 앱 접속과 주행 (0439) ─────────────────────────
+// ops_weather_series() 한 번 — 날짜별 접속·주행 + 서울(기상청 ASOS 108) 하루 날씨. 30분마다 다시 읽는다(날씨는 하루 한 번 바뀐다).
+// 2026-12-08 대표 「비시즌이니까 기온/날씨별 앱접속자 및 주행 상관관계 정리해서 운영판에 보이게」
+const WX_MS = 30 * 60000
+const WX_BANDS = [[-99, 0, '영하'], [0, 5, '0~5℃'], [5, 10, '5~10℃'], [10, 15, '10~15℃'], [15, 20, '15~20℃'], [20, 25, '20~25℃'], [25, 99, '25℃ 이상']]
+const WX_RAIN_MM = 1   // 비 온 날 = 일 강수량 1mm 이상(그 아래는 길이 젖을 정도가 아니다)
+const WX_FEW = 30      // 이보다 적은 날이면 「표본이 적어요」
+let W = null, wAt = 0, wErr = null, wxCharts = []
+
+async function loadWx(force) {
+  if (!force && W && Date.now() - wAt < WX_MS) return
+  wAt = Date.now()
+  const { data, error } = await sb.rpc('ops_weather_series')
+  if (error || !data) wErr = error ?? { message: 'null' }
+  else { W = data; wErr = null }
+  renderWx()
+}
+
+/** 피어슨 상관계수 — 둘 다 있는 날만. 3일 아래면 null */
+function pearson(xs, ys) {
+  const p = []
+  for (let i = 0; i < xs.length; i++) if (xs[i] != null && ys[i] != null) p.push([Number(xs[i]), Number(ys[i])])
+  const n = p.length
+  if (n < 3) return { r: null, n }
+  const mx = p.reduce((a, [v]) => a + v, 0) / n, my = p.reduce((a, [, v]) => a + v, 0) / n
+  let sxy = 0, sxx = 0, syy = 0
+  for (const [a, b] of p) { sxy += (a - mx) * (b - my); sxx += (a - mx) ** 2; syy += (b - my) ** 2 }
+  return { r: sxx && syy ? sxy / Math.sqrt(sxx * syy) : null, n }
+}
+const rWord = (r) => { const a = Math.abs(r); return a < 0.2 ? '거의 없음' : a < 0.4 ? '약함' : a < 0.6 ? '보통' : '뚜렷함' }
+const rTxt = (o) => (o.r == null ? '—' : `${o.r >= 0 ? '+' : '−'}${Math.abs(o.r).toFixed(2)}`)
+function rLine(what, o) {
+  if (o.r == null) return `<span><b>기온과 ${what}</b> — 아직 셀 날이 모자라요(${num(o.n)}일)</span>`
+  const dir = Math.abs(o.r) < 0.2 ? '기온 따라 크게 달라지지 않아요' : o.r > 0 ? '따뜻한 날일수록 많아요' : '추운 날일수록 많아요'
+  return `<span><b>기온과 ${what}</b> — ${dir} <span class="mut small">상관 ${rTxt(o)} (${rWord(o.r)} · ${num(o.n)}일)</span></span>`
+}
+
+/** 셀 날 — 오늘(진행 중)과 날씨 없는 날은 뺀다 */
+function wxDays() {
+  const out = [], today = W.d[W.d.length - 1]
+  for (let i = 0; i < W.d.length; i++) {
+    if (W.d[i] === today || W.tavg[i] == null) continue
+    const dow = new Date(`${W.d[i]}T00:00:00Z`).getUTCDay()
+    out.push({
+      d: W.d[i], weekend: dow === 0 || dow === 6, t: Number(W.tavg[i]),
+      dau: W.dau[i] == null ? null : Number(W.dau[i]), rides: Number(W.rides[i]), riders: Number(W.riders[i]), km: Number(W.km[i]),
+      rain: W.rain[i] == null ? 0 : Number(W.rain[i]), snow: W.snow[i] === true,
+    })
+  }
+  return out
+}
+const wxDry = (x) => !x.snow && x.rain < WX_RAIN_MM
+const wxWet = (x) => !x.snow && x.rain >= WX_RAIN_MM
+function wxAgg(list) {
+  const avg = (k) => { const v = list.map((x) => x[k]).filter((v) => v != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null }
+  const withDau = list.filter((x) => x.dau != null)
+  const dauSum = withDau.reduce((a, x) => a + x.dau, 0)
+  return { n: list.length, nDau: withDau.length, dau: avg('dau'), rides: avg('rides'), riders: avg('riders'), km: avg('km'),
+    per100: dauSum ? (withDau.reduce((a, x) => a + x.rides, 0) / dauSum) * 100 : null }
+}
+const WX_HEAD = '<tr><th></th><th class="n">날 수</th><th class="n">앱 연 사람</th><th class="n">주행</th><th class="n">달린 사람</th><th class="n">달린 거리</th><th class="n">접속 100명당 주행</th></tr>'
+function wxRow(label, a) {
+  if (!a.n) return `<tr><td class="lab">${esc(label)}</td><td class="n mut">0일</td><td class="n mut">—</td><td class="n mut">—</td><td class="n mut">—</td><td class="n mut">—</td><td class="n mut">—</td></tr>`
+  return `<tr><td class="lab">${esc(label)}</td><td class="n">${num(a.n)}일</td>
+    <td class="n">${a.dau == null ? '<span class="mut">—</span>' : `<b>${num(a.dau, 1)}</b>명${a.nDau < a.n ? `<div class="mut small">${num(a.nDau)}일만 셈</div>` : ''}`}</td>
+    <td class="n"><b>${num(a.rides, 1)}</b>건</td><td class="n">${num(a.riders, 1)}명</td><td class="n">${num(a.km)}km</td>
+    <td class="n">${a.per100 == null ? '<span class="mut">—</span>' : `${num(a.per100, 1)}건`}</td></tr>`
+}
+function wxSummary(days) {
+  if (!days.length) return '<span>날씨가 들어오면 여기에 기온·비·눈과 주행·접속이 얼마나 같이 움직이는지 적어요.</span>'
+  const T = days.map((x) => x.t)
+  const wk = days.filter((x) => !x.weekend), we = days.filter((x) => x.weekend)
+  const rr = pearson(T, days.map((x) => x.rides)), rd = pearson(T, days.map((x) => x.dau))
+  const rk = pearson(wk.map((x) => x.t), wk.map((x) => x.rides)), re = pearson(we.map((x) => x.t), we.map((x) => x.rides))
+  const dry = wxAgg(days.filter(wxDry)), wet = wxAgg(days.filter(wxWet)), snow = wxAgg(days.filter((x) => x.snow))
+  const vs = (a) => (dry.rides ? `${num((a.rides / dry.rides) * 100)}%` : '—')
+  const lines = [rLine('주행', rr), rLine('앱 접속', rd)]
+  if (wet.n) lines.push(`<span><b>비 온 날</b>(${WX_RAIN_MM}mm 이상 · ${num(wet.n)}일) 하루 주행 ${num(wet.rides, 1)}건 — 안 온 날(${num(dry.rides, 1)}건)의 <b>${vs(wet)}</b></span>`)
+  if (snow.n) lines.push(`<span><b>눈 온 날</b>(${num(snow.n)}일) 하루 주행 ${num(snow.rides, 1)}건 — 안 온 날의 <b>${vs(snow)}</b></span>`)
+  lines.push(`<span class="mut small">평일만 보면 상관 ${rTxt(rk)} · 주말만 ${rTxt(re)} · ${days[0].d} ~ ${days[days.length - 1].d} ${num(days.length)}일${days.length < WX_FEW ? ' — <b>표본이 적어 참고만 하세요</b>' : ''}</span>`)
+  lines.push('<span class="mut small">상관은 −1~+1이에요(0이면 같이 안 움직임). 날짜가 지나며 사용자 수가 늘거나 준 것(출시·공지·계절)도 섞여 있어요 — 「접속 100명당 주행」이 그 영향을 조금 덜어 낸 값이에요. 원인이라고 단정하지는 마세요.</span>')
+  return lines.join('')
+}
+function wxStatus() {
+  const tr = W.wx_try
+  const why = tr && !tr.ok && tr.error ? ` — ${tr.error}` : ''
+  if (!W.wx_last) return { state: 'warn', text: `날씨를 아직 못 받았어요${why || ' — 첫 수집을 기다리는 중'}. 개발자에게 알려 주세요.` }
+  const lag = (Date.parse(W.d[W.d.length - 1]) - Date.parse(W.wx_last)) / 86400000
+  if (lag > 2) return { state: 'warn', text: `날씨가 ${W.wx_last}에서 멈췄어요${why}` }
+  return { state: 'ok', text: `날씨 ${W.wx_last}까지 받음(전날 것은 다음 날 오전에 들어와요)` }
+}
+function renderWx() {
+  const box = $('wx')
+  if (!box) return
+  for (const c of wxCharts) c.u.destroy()
+  wxCharts = []
+  const head = '<h2 id="weather">날씨·기온별 앱 접속과 주행 <small>서울 관측소(기상청) 하루 날씨 · 한국 날짜 · 30분마다 다시 읽어요</small></h2>'
+  if (!W) {
+    box.innerHTML = `<section class="wx">${head}<p class="mut small">${wErr ? '아직 못 읽어요 — 서버에 이 기능이 아직 안 들어갔거나 잠깐 실패했어요.' : '읽는 중…'}</p></section>`
+    return
+  }
+  const days = wxDays(), st = wxStatus()
+  const T = W.tavg.filter((v) => v != null).map(Number)
+  const lo = T.length ? Math.floor((Math.min(...T) - 2) / 5) * 5 : -5, hi = T.length ? Math.ceil((Math.max(...T) + 2) / 5) * 5 : 30
+  const all = days
+  box.innerHTML = `<section class="wx">${head}
+  <div class="say">${wxSummary(all)}</div>
+  <p class="small" style="margin:0 0 10px">${pill(st.state, STATE_TEXT[st.state])} ${esc(st.text)}</p>
+  <div class="cc wide" id="cWx"><h3>하루하루 — 앱 연 사람 · 주행 · 평균 기온</h3>
+    <div class="sub"><span class="wxkey" style="background:var(--wxrain)"></span>비 온 날(${WX_RAIN_MM}mm 이상) · <span class="wxkey" style="background:var(--wxsnow)"></span>눈 온 날 · 기온은 오른쪽 눈금(℃) · 마지막 점은 오늘(진행 중 · 날씨는 어제까지)</div>
+    <div class="ro" aria-live="polite"></div><div class="plot"></div>
+    <details class="tv"><summary>표로 보기</summary><div class="tw"></div></details></div>
+  <h3>기온 구간별 하루 평균 <small>그날 평균 기온으로 묶음 · 오늘 빼고</small></h3>
+  <div class="tw"><table>${WX_HEAD}${WX_BANDS.map(([a, b, l]) => wxRow(l, wxAgg(all.filter((x) => x.t >= a && x.t < b)))).join('')}</table></div>
+  <h3>비·눈 온 날 <small>서울 기준이라 다른 지역 날씨와 다를 수 있어요</small></h3>
+  <div class="tw"><table>${WX_HEAD}${wxRow('비·눈 안 온 날', wxAgg(all.filter(wxDry)))}${wxRow(`비 온 날(${WX_RAIN_MM}mm 이상)`, wxAgg(all.filter(wxWet)))}${wxRow('눈 온 날', wxAgg(all.filter((x) => x.snow)))}</table></div>
+  <p class="mut small" style="margin:8px 0 0">앱 연 사람은 ${W.seen_from ? `${esc(W.seen_from)}부터` : '운영판이 센 날부터'} 세요(그 전은 빈칸 — 되살릴 수 없어요). 주행은 유효한 기록을 <b>출발한 날</b>로 세요(위 「하루하루 흐름」은 올린 날이라 조금 다를 수 있어요). 날씨는 서울(ASOS 108) 관측값 하나예요.</p>
+</section>`
+  const x = W.d.map((d) => Date.parse(`${d}T00:00:00+09:00`) / 1000)
+  const t1 = (v) => (v == null ? '—' : `${num(v, 1)}℃`)
+  const note = (i) => {
+    if (W.tavg[i] == null) return i === W.d.length - 1 ? '날씨는 내일 들어와요' : '날씨 없음'
+    const r = Number(W.rain[i] ?? 0)
+    const wet = W.snow[i] ? `눈${Number(W.snow_cm[i]) > 0 ? ` ${num(W.snow_cm[i], 1)}cm` : ''}${r > 0 ? ` · 강수 ${num(r, 1)}mm` : ''}` : r >= WX_RAIN_MM ? `비 ${num(r, 1)}mm` : r > 0 ? `비 조금 ${num(r, 1)}mm` : '비·눈 없음'
+    return `최저 ${t1(W.tmin[i])} · 최고 ${t1(W.tmax[i])} · ${wet}`
+  }
+  mountChart('cWx', {
+    x, step: 'day', list: wxCharts, note, noteLabel: '날씨',
+    right: { range: [lo, hi], fmt: (v) => `${v}°` },
+    bands: (i) => (W.snow[i] ? '--wxsnow' : Number(W.rain[i] ?? 0) >= WX_RAIN_MM ? '--wxrain' : null),
+    series: [
+      { label: '앱 연 사람', data: W.dau, color: '--s1' },
+      { label: '주행', data: W.rides, color: '--s2' },
+      { label: '평균 기온', data: W.tavg, color: '--s4', scale: 'c', dash: [5, 3], fmt: (v) => t1(v) },
+    ],
+  })
+}
+
 function bindRange() {
   for (const b of document.querySelectorAll('#dash [data-range]')) {
     b.onclick = () => {
@@ -1780,9 +2014,9 @@ async function loadSeries(force) {
 let resizeT = null
 window.addEventListener('resize', () => {
   clearTimeout(resizeT)
-  resizeT = setTimeout(() => { if (G && !$('app').hidden) renderDash() }, 200)
+  resizeT = setTimeout(() => { if (G && !$('app').hidden) renderDash(); if (W && !$('app').hidden) renderWx() }, 200)
 })
-try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (G) renderDash() }) } catch { /* 옛 브라우저 */ }
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (G) renderDash(); if (W) renderWx() }) } catch { /* 옛 브라우저 */ }
 
 /** 칸 하나의 그리기가 터져도 나머지는 그린다 */
 function safe(name, fn) {
@@ -1812,7 +2046,7 @@ function paintTop() {
 
 function paint() {
   // 그래프(#dash)는 여기서 다시 그리지 않는다 — 1분마다 부수고 새로 만들면 손가락으로 읽던 자리가 날아간다
-  if (!$('top')) $('app').innerHTML = '<div id="top" class="stack"></div><div id="dash" class="dash"></div><div id="rest" class="stack"></div>'
+  if (!$('top')) $('app').innerHTML = '<div id="top" class="stack"></div><div id="dash" class="dash"></div><div id="wx" class="stack"></div><div id="rest" class="stack"></div>'
   paintTop()
   $('rest').innerHTML = [
     '<h2 style="margin:8px 0 0">자세한 숫자 <small>표 · 목록 · 서버 여유 · 외부 자료</small></h2>',
@@ -1820,7 +2054,7 @@ function paint() {
     safe('서버 여유', renderHealth),
     `<div class="grid">${[
       safe('사용자', renderUsers), safe('새로 온 사람', renderFunnel), safe('주행 · 글', renderActivity), safe('그룹 라이딩', renderGroups),
-      safe('크루', renderCrews), safe('신고 · 차단', renderReports), safe('앱 알림', renderPush), safe('서버 상태', renderServer),
+      safe('크루', renderCrews), safe('신고 · 차단', renderReports), safe('배지 문턱 바로 아래', renderNearMiss), safe('앱 알림', renderPush), safe('서버 상태', renderServer),
       safe('네이버 길찾기', renderDirections), safe('저장 공간', renderCapacity),
     ].join('')}</div>`,
     safe('앱 크래시', renderCrashes),
@@ -1832,6 +2066,7 @@ function paint() {
     safe('개발자용', () => renderDev(newest)),
   ].join('')
   if (!$('dash').childElementCount) renderDash()
+  if (!$('wx').childElementCount) renderWx()
 }
 
 function tick() {
@@ -1844,7 +2079,7 @@ function tick() {
 async function load(manual) {
   const btn = $('reloadBtn')
   if (manual && btn) btn.disabled = true
-  const [{ data, error }, ago24, rp] = await Promise.all([sb.rpc('ops_latest_snapshots'), sb.rpc('ops_snapshots_ago'), sb.rpc('ops_report_details')])
+  const [{ data, error }, ago24, rp, nm] = await Promise.all([sb.rpc('ops_latest_snapshots'), sb.rpc('ops_snapshots_ago'), sb.rpc('ops_report_details'), sb.rpc('ops_badge_near_misses')])
   if (error) {
     if (/JWT|jwt|401/.test(error.message ?? '')) return gate()
     const r = $('readAt')
@@ -1860,12 +2095,15 @@ async function load(manual) {
   A = Object.fromEntries((ago24.data ?? []).map((r) => [r.section, r]))
   // 0413 이 없는 서버(적용 전)면 오류 — 목록 자리에 안내만, 나머지 칸은 그대로
   RP = rp.error || !Array.isArray(rp.data) ? { err: true } : { list: rp.data }
-  newest = data.reduce((m, r) => (!['mgmt', 'infra', 'health', 'settle', 'reviews', 'crashes', 'db', 'camera'].includes(r.section) && (!m || r.taken_at > m) ? r.taken_at : m), null)
+  // 0420 도 같다 — 없으면 그 칸만 안내
+  NM = nm.error || !Array.isArray(nm.data) ? { err: true } : { list: nm.data }
+  newest = data.reduce((m, r) => (!['mgmt', 'infra', 'health', 'settle', 'reviews', 'crashes', 'db', 'camera', 'weather'].includes(r.section) && (!m || r.taken_at > m) ? r.taken_at : m), null)
   lastRead = new Date()
   paint()
   show('app')
   loadSeries(manual === true)
   loadRoads(manual === true).catch(() => {})
+  loadWx(manual === true).catch(() => {})
 }
 
 async function gate() {
@@ -1882,8 +2120,10 @@ async function gate() {
 async function logout() {
   clearInterval(timer)
   await sb.auth.signOut()
-  S = {}; A = {}; RP = null; newest = null; G = null; gAt = 0; R = null; rAt = 0
+  S = {}; A = {}; RP = null; NM = null; newest = null; G = null; gAt = 0; R = null; rAt = 0; W = null; wAt = 0
   destroyCharts()
+  for (const c of wxCharts) c.u.destroy()
+  wxCharts = []
   $('app').innerHTML = ''
   $('loginPw').value = ''
   show('login')
