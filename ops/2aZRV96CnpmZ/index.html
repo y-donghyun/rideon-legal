@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-l92/60oZifPTn80Q5b9wZX07T8ULzWHrVL9UV3ZKFss=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js https://cdn.jsdelivr.net/npm/uplot@1.6.32/dist/uPlot.iife.min.js; style-src 'unsafe-inline'; connect-src https://oefeqwkvbnhlkwjpvpwv.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j+gc9Rt5XYYSE2ta247kddRRyfERqZsK5OBFkNhs5bc=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js https://cdn.jsdelivr.net/npm/uplot@1.6.32/dist/uPlot.iife.min.js; style-src 'unsafe-inline'; connect-src https://oefeqwkvbnhlkwjpvpwv.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
 <title>Rideon 운영판</title>
 <style>
 :root{--bg:#f5f6f3;--fg:#15171a;--mut:#5d646c;--card:#ffffff;--line:#e2e5e0;--acc:#4f7a00;--accbg:#eef7d9;--warn:#a14a00;--warnbg:#fff1dc;--bad:#c42b2b;--badbg:#fde8e8;--bar:#8fbf1f;--bar2:#d9dfd2;--bar3:#c9d3bd;--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--wxrain:rgba(42,120,214,.14);--wxsnow:rgba(93,100,108,.22)}
@@ -813,6 +813,9 @@ function cameraIssues() {
   if (!S.camera) return []
   const s = sec('camera')
   if (mins(s.at) > CAMERA_STALE_H * 60) return [{ state: 'warn', text: `카메라 정확도 배치가 ${ago(s.at)}에 멈췄어요 — 배치를 돌리는 맥이 꺼졌거나 잠들었을 수 있어요` }]
+  const n = s.data?.nationwide
+  if (n?.error) return [{ state: 'warn', text: '전국 도로망 점검이 이번 주에 못 돌았어요' }]
+  if (n?.worse?.length) return [{ state: 'bad', text: `전국 도로망 점검에서 지난번보다 나빠진 칸 ${num(n.worse.length)}개 — 카메라 판정이 바뀐 회차인지 보세요` }]
   return []
 }
 /** 주별 틀림%·놓침% 선 두 줄 */
@@ -843,17 +846,29 @@ function cameraTrend(weeks, scoreV = 1) {
 }
 /** 맵매칭(시험) 나란히 — 2026-12-03 대표 결정 「45엔 꺼둔 채 4주 동안 지금 판정과 나란히 기록만, 수치 좋으면 켠다」.
  *  같은 주행·같은 채점(score.py)으로 앞단 HMM 판정기를 재생한 수 — 앱에서는 꺼져 있다 */
+/** 전국 도로망 점검 — 카메라마다 둘레 도로를 가상으로 달려 본 결과(nationwide.py · 2026-12-22) */
+function cameraNation(p) {
+  const n = p.nationwide
+  if (!n) return ''
+  if (n.error) return `<p class="small mut" style="margin:8px 0">${pill('warn', '전국 점검')} 이번 회차는 못 돌았어요 — ${esc(n.error)}</p>`
+  const pc = (v) => (isNum(v) ? `${num(v, 2)}%` : '—')
+  const cell = (k, c) => { const old = n.prev?.total?.[k]?.[c]; return `<td class="n">${pc(n.total?.[k]?.[c])}${isNum(old) ? ` <span class="mut small">지난번 ${pc(old)}</span>` : ''}</td>` }
+  const bad = (n.worse ?? []).length
+  const tr = [['길안내 중', 'route'], ['목적지 없이', 'none']].map(([t, k]) => `<tr><td>${t}</td>${['miss_pct', 'opp_pct', 'cross_pct', 'turn_pct'].map((c) => cell(k, c)).join('')}</tr>`).join('')
+  return `<h3 style="margin:16px 0 6px">${pill(bad ? 'bad' : 'ok', bad ? '나빠짐' : '정상')} 전국 도로망 점검 <small class="mut">가상 경로 ${num(n.routes)}개 · 카메라 ${num(n.cameras)}대 · ${esc(String(n.at ?? '').slice(0, 10))}</small></h3>
+  <div class="tw"><table><tr><th></th><th class="n">놓침</th><th class="n">반대편 헛알림</th><th class="n">옆길 헛알림</th><th class="n">꺾어 나감 헛알림</th></tr>${tr}</table></div>`
+}
 function cameraMM(p) {
   const m = p.mapmatch
   if (!m) return ''
-  if (m.error) return `<p class="small mut" style="margin:8px 0">${pill('warn', '맵매칭(시험)')} 이번 회차는 못 쟀어요 — ${esc(m.error)}</p>`
+  if (m.error) return `<p class="small mut" style="margin:8px 0">${pill('warn', '맵매칭')} 이번 회차는 못 쟀어요 — ${esc(m.error)}</p>`
   const rows = [['이번 주', p.this_week, m.this_week], [`최근 ${num((p.window?.weeks ?? []).length)}주`, p.window_total, m.window_total]]
   const f = (a, b, key) => { const x = camCounts(a), y = camCounts(b); const pa = { miss: [x.miss, x.pass], bad: [x.bad, x.judged], late: [x.late, x.ok] }[key], pb = { miss: [y.miss, y.pass], bad: [y.bad, y.judged], late: [y.late, y.ok] }[key]; return `<td class="n" title="${ofTxt(...pa)}">${cntPct(...pa)}</td><td class="n" title="${ofTxt(...pb)}">${cntPct(...pb)}</td>` }
   const tr = rows.filter(([, a, b]) => a && b).map(([n, a, b]) => `<tr><td>${n}</td>${f(a, b, 'miss')}${f(a, b, 'bad')}${f(a, b, 'late')}<td class="n">${num(a.ann)} / ${num(b.ann)}</td></tr>`).join('')
   if (!tr) return ''
-  return `<details style="margin-top:12px"><summary class="small" style="cursor:pointer">맵매칭(시험) 나란히 — 앱에서는 꺼져 있어요 · 같은 주행·같은 채점</summary>
-  <div class="tw"><table><tr><th></th><th class="n">놓침<br><small>지금</small></th><th class="n">놓침<br><small>맵매칭</small></th><th class="n">틀림<br><small>지금</small></th><th class="n">틀림<br><small>맵매칭</small></th><th class="n">늦음<br><small>지금</small></th><th class="n">늦음<br><small>맵매칭</small></th><th class="n">울린 알림<br><small>지금 / 맵매칭</small></th></tr>${tr}</table></div>
-  <p class="mut small">앞단 맵매칭이 길을 고른 측위 ${isNum(m.via_mm_pct) ? `${num(m.via_mm_pct, 1)}%` : '—'} · 판 ${num(m.v)}. 4주 동안 수치가 좋으면 켜요.</p></details>`
+  return `<details style="margin-top:12px"><summary class="small" style="cursor:pointer">맵매칭 나란히 — 앱은 맵매칭으로 판정해요 · 같은 주행·같은 채점</summary>
+  <div class="tw"><table><tr><th></th><th class="n">놓침<br><small>없이</small></th><th class="n">놓침<br><small>맵매칭</small></th><th class="n">틀림<br><small>없이</small></th><th class="n">틀림<br><small>맵매칭</small></th><th class="n">늦음<br><small>없이</small></th><th class="n">늦음<br><small>맵매칭</small></th><th class="n">울린 알림<br><small>없이 / 맵매칭</small></th></tr>${tr}</table></div>
+  <p class="mut small">앞단 맵매칭이 길을 고른 측위 ${isNum(m.via_mm_pct) ? `${num(m.via_mm_pct, 1)}%` : '—'} · 판 ${num(m.v)}.</p></details>`
 }
 /** 비율은 늘 분자/분모와 함께 — 「53%」만 덩그러니 두지 않는다(2026-12-01 사용자 「총 갯수부터 해서 퍼센테이지로」) */
 const camRatio = (a, b, digits = 1) => (isNum(a) && isNum(b) && Number(b) > 0 ? `${num((100 * Number(a)) / Number(b), digits)}%` : '—')
@@ -913,6 +928,7 @@ function renderCamera() {
   ${flow}
   ${cameraTrend(p.weeks, p.score?.v ?? 1)}
   ${cameraMM(p)}
+  ${cameraNation(p)}
   <p class="small" style="margin:12px 0">${corrLine}</p>
   <div class="charts">
     <div style="min-width:0"><h3>도로 유형별 <small>최근 ${num((p.window?.weeks ?? []).length)}주 · 개수 · 비율</small></h3><div class="tw"><table><tr><th>유형</th><th class="n">지나간 카메라</th><th class="n">놓침<br><small>지나간 것 중</small></th><th class="n">울린 알림</th><th class="n">틀림<br><small>판정한 알림 중</small></th><th class="n">늦음<br><small>맞게 울린 것 중</small></th><th class="n">판정 뺌<br><small>30~45m·끝남</small></th></tr>${cls}</table></div></div>
@@ -1072,6 +1088,46 @@ function renderNearMiss() {
   ${todo.length ? `<div class="tw"><table>${headRow}${todo.map(nearMissRow).join('')}</table></div>` : '<p class="mut small">못 받은 줄이 없어요.</p>'}
   ${done.length ? `<details style="margin-top:8px"><summary class="small" style="cursor:pointer">그 뒤 받은 줄 ${num(done.length)}개</summary><div class="tw"><table>${headRow}${done.map(nearMissRow).join('')}</table></div></details>` : ''}
   ${NM.list.length >= 80 ? '<p class="mut small">최근 80줄까지만 보여요.</p>' : ''}
+</section>`
+}
+
+// ── 기종별 배터리·메모리 (0442 · 47) ─────────────────────────
+// ops_ride_perf() — 라이더들 폰이 시험 기기다. 시간당 배터리는 저장한 기록(0405 · 충전 안 함 · 10분 이상),
+// 메모리·화면은 주행 성능 관측(0442 · 47 빌드부터). 무거운 집계라 30분마다만 다시 읽는다.
+// 2026-12-16 「실제 사용자 주행에서 성능 수치를 자동으로 모으기」 — Google Play 메모리 기준(anon RSS + swap)이 2027-02-15
+const PF_MS = 30 * 60000
+const PF_MIN_N = 5 // 표본이 이보다 적으면 중앙값·P90 은 「—」
+let PF = null, pfAt = 0 // ops_ride_perf() 결과 · 실패하면 { err }
+const mb = (kb) => (!isNum(kb) ? '—' : `${num(Number(kb) / 1024)}MB`)
+function perfRow(d) {
+  const okB = Number(d.rides) >= PF_MIN_N, okM = Number(d.reports) >= PF_MIN_N
+  const plat = d.platform === 'ios' ? 'iOS' : d.platform === 'android' ? '안드로이드' : '?'
+  const hour = okB && isNum(d.per_hour) ? `${num(d.per_hour, 1)}%` : '—'
+  const hour2 = Number(d.perf_hour_n) >= PF_MIN_N && isNum(d.perf_per_hour) ? `<div class="mut small">관측 ${num(d.perf_per_hour, 1)}%</div>` : ''
+  const memTxt = okM ? `${mb(d.mem_p50)} · <b>${mb(d.mem_p90)}</b>` : '—'
+  return `<tr><td>${esc(d.model === '?' ? '(모름 · 옛 앱)' : d.model)}<div class="mut small">${plat}</div></td>
+    <td class="n">${hour}${hour2}<div class="mut small">${num(d.rides)}번</div></td>
+    <td class="n">${memTxt}<div class="mut small">최고 ${mb(d.mem_max)}</div></td>
+    <td class="n">${okM ? mb(d.heap_p90) : '—'}</td>
+    <td class="n">${okM && isNum(d.screen_p50) ? `${num(d.screen_p50)}%` : '—'}<div class="mut small">앞 ${okM && isNum(d.fg_p50) ? `${num(d.fg_p50)}%` : '—'}</div></td>
+    <td class="n">${num(d.reports)}</td></tr>`
+}
+function renderPerf() {
+  const head = '<h2 id="perf">기종별 배터리·메모리 <small>실제 주행 · 최근 90일 · 10분 이상 · 30분마다 다시 읽음</small></h2>'
+  const lead = '<p class="lead">라이더들 폰에서 주행이 끝날 때 숫자만 모아요(위치·글 없음). <b>시간당 배터리</b>는 충전하지 않은 저장 기록의 중앙값이에요. <b>메모리</b>는 주행 중 가장 많이 쓴 값의 중앙값 · <b>P90</b>(10대 중 9대가 이보다 적다)이에요. 안드로이드는 Google Play 기준(anon RSS + swap), 아이폰은 시스템이 앱을 끄는 기준(footprint)이에요.</p>'
+  if (!PF) return `<section>${head}${lead}<p class="mut small">읽는 중이에요…</p></section>`
+  if (PF.err) return `<section>${head}${lead}<p class="mut small">아직 못 읽어요 — 서버에 이 기능이 아직 안 들어갔거나 잠깐 실패했어요.</p></section>`
+  const t = PF.totals ?? {}
+  const devices = PF.devices ?? [], builds = PF.builds ?? []
+  const top = `<p style="margin:0 0 12px">관측 <b>${num(t.reports)}건</b> · ${num(t.people)}명 <span class="mut small">· 앱이 죽었다 이어 적은 것 ${num(t.restarted)} · 끝을 모르는 것 ${num(t.unended)} · 마지막 ${t.last ? `${when(t.last)} (${ago(t.last)})` : '—'}</span></p>`
+  const table = devices.length
+    ? `<div class="tw"><table><tr><th>기종</th><th class="n">시간당 배터리</th><th class="n">메모리 중앙 · P90</th><th class="n">Java 힙 P90</th><th class="n">화면 켜짐</th><th class="n">관측</th></tr>${devices.map(perfRow).join('')}</table></div>`
+    : '<p class="mut small">아직 표본이 없어요 — 47 빌드부터 쌓여요.</p>'
+  const buildTable = builds.length
+    ? `<details style="margin-top:8px"><summary class="small" style="cursor:pointer">빌드별 메모리 — 빌드가 메모리를 늘렸나</summary><div class="tw"><table><tr><th>빌드</th><th>플랫폼</th><th class="n">중앙</th><th class="n">P90</th><th class="n">Java 힙 P90</th><th class="n">관측</th></tr>${builds.map((b) => `<tr><td>${esc(b.app_build ?? '모름')}</td><td>${esc(b.platform)}</td><td class="n">${mb(b.mem_p50)}</td><td class="n">${mb(b.mem_p90)}</td><td class="n">${mb(b.heap_p90)}</td><td class="n">${num(b.n)}</td></tr>`).join('')}</table></div></details>`
+    : ''
+  return `<section>${head}${lead}${top}${table}${buildTable}
+  <p class="mut small" style="margin-top:8px">표본 ${PF_MIN_N}개 미만은 「—」 · 시간 = 시작~끝(쉰 시간 포함) · 「관측 n%」 = 끝까지 잰 관측(충전 안 함 · 앱이 안 죽음)으로 다시 잰 시간당 % · 화면 켜짐은 안드로이드만(아이폰은 알려 주지 않아요) · 「앞」 = 우리 앱이 화면 앞에 떠 있던 비율</p>
 </section>`
 }
 
@@ -1352,7 +1408,18 @@ function healthVerdict() {
     signals.push({ state: lvl(p, HEALTH_RULES.conns), what: '동시 연결(쉬는 연결 포함)', why: `${num(k.conns)} / ${num(k.conns_max)}개 (${Math.round(p)}%) · 실행 중 ${num(k.conns_active)}`, act: '쉬는 연결(API·저장소 풀)이 대부분 — 실행 중 수가 낮으면 올릴 필요 없음 · 풀 크기 설정 확인' })
   }
   if (isNum(k.conns_active)) {
-    signals.push({ state: lvl(Number(k.conns_active), HEALTH_RULES.connsActive), what: '실행 중인 연결', why: `${num(k.conns_active)}개`, act: actCompute })
+    // 「꾸준히」를 본다 — 5분 점 하나가 튄 것으로 노란 줄을 띄우지 않는다(2026-12-14: 3일 144점 중 8을 넘은 건 한 점뿐이었는데
+    // 「곧 올릴 때」가 떴다). 지난 1시간(5분 점 12개) 중 3점 이상이 넘어야 그 단계. 24시간 그래프를 읽기 전에는 지금 값만 본다
+    const recent = gRange === '24h' && G?.conns?.active ? G.conns.active.slice(-12).filter(isNum).map(Number) : []
+    const cur = Number(k.conns_active)
+    let state = lvl(cur, HEALTH_RULES.connsActive), why = `${num(cur)}개`
+    if (recent.length >= 6) {
+      const over = (th) => recent.filter((v) => v >= th).length
+      state = over(HEALTH_RULES.connsActive[1]) >= 3 ? 'bad' : over(HEALTH_RULES.connsActive[0]) >= 3 ? 'warn' : 'ok'
+      const n = over(HEALTH_RULES.connsActive[0])
+      why = `지금 ${num(cur)}개 · 지난 1시간 ${num(HEALTH_RULES.connsActive[0])}개 넘은 때 ${n}번${n > 0 && state === 'ok' ? ' (잠깐 튄 것 — 꾸준하지 않음)' : ''}`
+    }
+    signals.push({ state, what: '실행 중인 연결', why, act: actCompute })
   }
   if (isNum(k.cache_hit)) signals.push({ state: lvl(Number(k.cache_hit), HEALTH_RULES.cache, true), what: '캐시 적중률', why: `${num(k.cache_hit, 2)}%`, act: actCompute })
   const rest = I?.api?.by?.find((x) => x.svc === 'rest')
@@ -2058,6 +2125,7 @@ function paint() {
       safe('네이버 길찾기', renderDirections), safe('저장 공간', renderCapacity),
     ].join('')}</div>`,
     safe('앱 크래시', renderCrashes),
+    safe('기종별 배터리·메모리', renderPerf),
     safe('스토어 리뷰', renderReviews),
     safe('카메라 정확도 주간', renderCamera),
     safe('만료 예정', renderExpiries),
@@ -2079,7 +2147,9 @@ function tick() {
 async function load(manual) {
   const btn = $('reloadBtn')
   if (manual && btn) btn.disabled = true
-  const [{ data, error }, ago24, rp, nm] = await Promise.all([sb.rpc('ops_latest_snapshots'), sb.rpc('ops_snapshots_ago'), sb.rpc('ops_report_details'), sb.rpc('ops_badge_near_misses')])
+  // 기종별 배터리·메모리(0442)는 무거운 집계라 30분마다만(손으로 누르면 바로)
+  const pfDue = !PF || PF.err || manual === true || Date.now() - pfAt > PF_MS
+  const [{ data, error }, ago24, rp, nm, pf] = await Promise.all([sb.rpc('ops_latest_snapshots'), sb.rpc('ops_snapshots_ago'), sb.rpc('ops_report_details'), sb.rpc('ops_badge_near_misses'), pfDue ? sb.rpc('ops_ride_perf') : null])
   if (error) {
     if (/JWT|jwt|401/.test(error.message ?? '')) return gate()
     const r = $('readAt')
@@ -2097,6 +2167,8 @@ async function load(manual) {
   RP = rp.error || !Array.isArray(rp.data) ? { err: true } : { list: rp.data }
   // 0420 도 같다 — 없으면 그 칸만 안내
   NM = nm.error || !Array.isArray(nm.data) ? { err: true } : { list: nm.data }
+  // 0442 도 같다
+  if (pf) { PF = pf.error || !pf.data ? { err: true } : pf.data; pfAt = Date.now() }
   newest = data.reduce((m, r) => (!['mgmt', 'infra', 'health', 'settle', 'reviews', 'crashes', 'db', 'camera', 'weather'].includes(r.section) && (!m || r.taken_at > m) ? r.taken_at : m), null)
   lastRead = new Date()
   paint()
@@ -2120,7 +2192,7 @@ async function gate() {
 async function logout() {
   clearInterval(timer)
   await sb.auth.signOut()
-  S = {}; A = {}; RP = null; NM = null; newest = null; G = null; gAt = 0; R = null; rAt = 0; W = null; wAt = 0
+  S = {}; A = {}; RP = null; NM = null; PF = null; pfAt = 0; newest = null; G = null; gAt = 0; R = null; rAt = 0; W = null; wAt = 0
   destroyCharts()
   for (const c of wxCharts) c.u.destroy()
   wxCharts = []
