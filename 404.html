@@ -103,13 +103,17 @@ th { background: rgba(255,255,255,0.04); color: var(--fg); }
   var android = /Android/i.test(ua);
   var ios = /iPhone|iPad|iPod/i.test(ua) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  // 앱이 없어 Play로 가면 이 주소를 실어 보낸다 — 설치·가입을 마치면 앱이 그 화면을 연다(앱 48)
+  var ref = '&referrer=' + encodeURIComponent('rideon_link=' + encodeURIComponent(path + location.search));
+  var play = document.querySelector('a.store.play');
+  if (play) play.href += ref;
   if (!android && !ios) return; // PC — 버튼을 보고 고른다
   document.getElementById('lead').textContent = '앱을 여는 중이에요…';
   if (android) {
     // 앱이 있으면 이 주소를 받는 앱 화면(App Link 필터), 없으면 Play
     location.replace('intent://rideon-app.com' + path + location.search +
       '#Intent;scheme=https;package=com.bikesocial.rideon;S.browser_fallback_url=' +
-      encodeURIComponent('https://play.google.com/store/apps/details?id=com.bikesocial.rideon') + ';end');
+      encodeURIComponent('https://play.google.com/store/apps/details?id=com.bikesocial.rideon' + ref) + ';end');
     return;
   }
   // iOS — 앱이 열리면 이 페이지가 가려진다. 안 가려지면 앱이 없는 것
