@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j+gc9Rt5XYYSE2ta247kddRRyfERqZsK5OBFkNhs5bc=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js https://cdn.jsdelivr.net/npm/uplot@1.6.32/dist/uPlot.iife.min.js; style-src 'unsafe-inline'; connect-src https://oefeqwkvbnhlkwjpvpwv.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3/JqecuodlN98IiXD6H8LaQtEvpPnj68Q+T4CH0L4l8=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js https://cdn.jsdelivr.net/npm/uplot@1.6.32/dist/uPlot.iife.min.js; style-src 'unsafe-inline'; connect-src https://oefeqwkvbnhlkwjpvpwv.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
 <title>Rideon 운영판</title>
 <style>
 :root{--bg:#f5f6f3;--fg:#15171a;--mut:#5d646c;--card:#ffffff;--line:#e2e5e0;--acc:#4f7a00;--accbg:#eef7d9;--warn:#a14a00;--warnbg:#fff1dc;--bad:#c42b2b;--badbg:#fde8e8;--bar:#8fbf1f;--bar2:#d9dfd2;--bar3:#c9d3bd;--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--wxrain:rgba(42,120,214,.14);--wxsnow:rgba(93,100,108,.22)}
@@ -958,8 +958,10 @@ async function loadRoads(force) {
   rAt = Date.now()
   const [cam, ban] = await Promise.all([sb.rpc('speed_camera_roads_info'), sb.rpc('motorway_ban_info')])
   const out = { cam: cam.error ? { err: cam.error.message } : cam.data, ban: ban.error ? { err: ban.error.message } : ban.data, corr: undefined }
-  // 실린 보정판 번호는 시도 파일 머리에만 있다 — 가장 작은 시도 파일 하나를 받아 머리만 읽는다
-  const reg = (out.cam?.regions ?? []).slice().sort((a, b) => a.bytes - b.bytes)[0]
+  // 실린 보정판 번호는 시도 파일 머리에만 있다. 내용이 안 바뀐 시도는 옛 release 파일(옛 보정판 번호)을 그대로 쓰므로
+  // (publish.py plan_regions) 가장 새 release 자리(…/r6-…)의 파일 가운데 가장 작은 것 하나를 받아 머리만 읽는다
+  const relOf = (r) => Number(/\/r(\d+)-[^/]*\/[^/]*$/.exec(r.url ?? '')?.[1] ?? 0)
+  const reg = (out.cam?.regions ?? []).slice().sort((a, b) => relOf(b) - relOf(a) || a.bytes - b.bytes)[0]
   if (reg?.url) { try { out.corr = (await rcr2Header(reg.url)).corrections ?? null } catch { out.corr = undefined } }
   R = out
   paintTop()
